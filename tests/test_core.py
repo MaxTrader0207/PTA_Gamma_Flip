@@ -114,3 +114,10 @@ def test_analyze_runs(tmp_path):
     for k in ("red", "green", "_meta", "_model", "_strategy", "_buyer", "_ma", "_rules2", "_board"):
         assert k in sig
     assert [t["name"] for t in sig["_strategy"]["tiers"]] == ["標準", "保守"]
+
+
+def test_ret_series_fills_from_backtest_and_snapshots():
+    """主力合約日報酬：同合約今收÷昨收，涵蓋回測期間與每日快照"""
+    import pta_gex
+    r = pta_gex.ret_series()
+    assert len(r) > 370 and all(abs(v) < 15 for v in r.values())

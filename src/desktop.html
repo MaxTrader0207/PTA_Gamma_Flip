@@ -1,7 +1,7 @@
-<title>PTA Gamma Flip 戰情板</title>
+<title>PTA Gamma Flip 交易台</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Saira+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Mono:wght@500;600&family=Saira+Condensed:wght@600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 /* Layout: 交易桌面板 — 上方控制列 → 體制總覽 → 三類合約卡 → Gamma 曲線 → 履約價分佈 → 到期明細 */
@@ -175,14 +175,95 @@ code{font-family:var(--f-mono);font-size:12px;background:var(--chip);padding:1px
 
 <div class="wrap">
   <div id="healthBar" class="health" role="alert" hidden></div>
+  <div id="desk" class="dk"><div class="dk-empty">每日資料讀取中。資料在交易日 18:27 後自動更新。</div></div>
+  <section class="rs" id="research">
+    <div class="rs-hd"><h2>研究與明細</h2><span>預設全部摺疊，需要查證時再展開；標題列先給一行結論</span></div>
+    <details id="rsGex"><summary><span class="pm" aria-hidden="true"></span><b>Gamma 曝險分布</b><span class="one" id="rsGexS"></span></summary><div class="rs-bd">
+  <section class="hero">
+    <div id="regimeCard" class="panel regime">
+      <span class="sub">合併 Gamma Flip（全部勾選到期）</span>
+      <div id="flipAll" class="big">—</div>
+      <span id="regimePill" class="pill">—</span>
+      <dl class="kv">
+        <dt>現價</dt><dd id="kSpot">—</dd>
+        <dt>距 Flip</dt><dd id="kDist">—</dd>
+        <dt>總 GEX（每 1%）</dt><dd id="kGex">—</dd>
+        <dt>每 1% 避險量</dt><dd id="kHedge">—</dd>
+        <dt>主力近 5 日 ATR</dt><dd id="kAtr">—</dd>
+        <dt>Call Wall / Put Wall</dt><dd id="kWalls">—</dd>
+      </dl>
+      <p id="readout" class="read"></p>
+    </div>
+    <div class="panel">
+      <div class="head">
+        <h2>Gamma 曲線：假設主力期貨移動到不同價位時的總 GEX（各月同比例移動）</h2>
+        <div class="legend"><span><i style="background:var(--all)"></i>合併</span><span><i style="background:var(--wed)"></i>近月期權</span><span><i style="background:var(--fri)"></i>次月期權</span><span><i style="background:var(--mon)"></i>遠月期權</span><span><i style="background:var(--flip)"></i>Flip</span></div>
+      </div>
+      <div class="chartbox"><canvas id="profileChart" aria-label="Gamma 曲線"></canvas></div>
+      <div class="sub">縱軸：萬元／主力每變動 1%。曲線穿越 0 的位置即 Flip；實心點為各曲線的 Flip。</div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="head">
+      <h2>各履約價淨 GEX（現價附近 ±5%）</h2>
+      <div class="legend"><span><i style="background:var(--wed)"></i>近月期權</span><span><i style="background:var(--fri)"></i>次月期權</span><span><i style="background:var(--mon)"></i>遠月期權</span></div>
+    </div>
+    <div class="chartbox tall"><canvas id="strikeChart" aria-label="各履約價淨 GEX"></canvas></div>
+    <div class="sub">正值長條：造市商在該履約價為正 Gamma（逆勢避險）；負值：負 Gamma（順勢避險）。最高正值為 Call Wall，最低負值為 Put Wall。</div>
+  </section>
+    </div></details>
+    <details id="rsExp"><summary><span class="pm" aria-hidden="true"></span><b>各到期月份明細</b><span class="one" id="rsExpS"></span></summary><div class="rs-bd">
+  <div class="exportbar">
+    <h2>各區塊小結與具體操作</h2>
+    <div class="exbtns">
+      <button type="button" data-ex="copy" data-g="all">複製全部</button>
+      <button type="button" data-ex="md" data-g="all" class="dl">下載全部 .md</button>
+      <button type="button" data-ex="txt" data-g="all" class="dl">下載全部 .txt</button>
+    </div>
+  </div>
+  <section class="groups" id="groups"></section>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div class="sub">判讀以「合併」Gamma 體制為主軸（造市商避險的是整本帳），所有價位以 PTA 主力期貨表示，選擇權組合列出該月份實際履約價。日波動統一取剩餘約 30 天到期的價平 IV；停損緩衝為 0.5 個主力近 5 日 ATR，價差寬度為 1 個 ATR 取整到履約價間距，手動上傳或範例資料時以 1.6 倍日波動估算 ATR；選擇權組合以前一日結算價估算。結果會隨上方「方向假設」改變，規則自動產生，僅供判讀參考，不構成投資建議。</div>
+  <section class="panel">
+    <div class="head"><h2>到期明細</h2>
+      <div class="quick" role="group" aria-label="快速選擇到期">
+        <button type="button" data-pick="all">全部</button><button type="button" data-pick="N1">只看近月</button><button type="button" data-pick="N2">只看次月</button><button type="button" data-pick="N1N2">近月＋次月</button><button type="button" data-pick="M">只看遠月</button><button type="button" data-pick="near">近 2 檔</button>
+      </div>
+    </div>
+    <div id="incStatus" class="incstatus" aria-live="polite"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>納入</th><th>契約</th><th>到期日</th><th>剩餘天數</th><th>Call OI</th><th>Put OI</th><th>價平 IV</th><th>GEX 萬元/1%</th><th>Flip</th><th>Call Wall</th><th>Put Wall</th></tr></thead>
+        <tbody id="expTable"></tbody>
+        <tfoot id="expFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+    </div></details>
+    <details id="rsRules"><summary><span class="pm" aria-hidden="true"></span><b>規則總覽與回測</b><span class="one" id="rsRulesS"></span></summary><div class="rs-bd">
+  <div id="boardBody"></div>
+  <div id="btLight" class="btlight" hidden></div>
+    </div></details>
+    <details id="rsPaper"><summary><span class="pm" aria-hidden="true"></span><b>模擬帳本明細</b><span class="one" id="rsPaperS"></span></summary><div class="rs-bd">
+  <div id="paperBody" class="sub">目前沒有模擬帳本資料。</div>
+    </div></details>
+    <details id="rsHist"><summary><span class="pm" aria-hidden="true"></span><b>歷史走勢</b><span class="one" id="rsHistS"></span></summary><div class="rs-bd">
+  <section class="panel">
+    <div class="head">
+      <h2>每日 Flip 走勢</h2>
+      <div class="legend"><span><i style="background:var(--accent)"></i>主力期貨結算價</span><span><i style="background:var(--flip)"></i>合併 Flip</span><span><i style="background:var(--wed)"></i>近月期權 Flip</span><span><i style="background:var(--fri)"></i>次月期權 Flip</span><span><i style="background:var(--mon)"></i>月選 Flip</span></div>
+    </div>
+    <div class="chartbox"><canvas id="historyChart" aria-label="每日 Flip 走勢"></canvas></div>
+    <div id="histNote" class="sub">結算價在合併 Flip 之上＝正 Gamma 日；跌破 Flip＝負 Gamma 日。依上方方向假設切換。</div>
+  </section>
+    </div></details>
+    <details id="rsSrc"><summary><span class="pm" aria-hidden="true"></span><b>資料來源與計算方法</b><span class="one" id="rsSrcS"></span></summary><div class="rs-bd">
   <div class="top">
     <div>
-      <h1>PTA Gamma Flip 戰情板</h1>
+      <h2>資料來源</h2>
       <div class="sub">鄭商所 PTA 期權 近月 × 次月 × 遠月｜造市商 Gamma 曝險與 Flip 價位（以主力期貨計價）</div>
     </div>
     <div class="toplinks"><a id="mobLink" class="moblink" href="./mobile.html" target="_blank" rel="noopener">手機版</a><span id="srcBadge" class="src demo">範例資料</span></div>
-  </div>
-
   <section class="panel">
     <div class="controls">
       <label for="spot">PTA 主力期貨價（元／噸）<input id="spot" type="number" step="2" inputmode="decimal"></label>
@@ -204,89 +285,8 @@ code{font-family:var(--f-mono);font-size:12px;background:var(--chip);padding:1px
       </div>
     </div>
   </section>
-
-  <section id="summaryCard" class="summary" hidden></section>
-  <section class="hero">
-    <div id="regimeCard" class="panel regime">
-      <span class="sub">合併 Gamma Flip（全部勾選到期）</span>
-      <div id="flipAll" class="big">—</div>
-      <span id="regimePill" class="pill">—</span>
-      <dl class="kv">
-        <dt>現價</dt><dd id="kSpot">—</dd>
-        <dt>距 Flip</dt><dd id="kDist">—</dd>
-        <dt>總 GEX（每 1%）</dt><dd id="kGex">—</dd>
-        <dt>每 1% 避險量</dt><dd id="kHedge">—</dd>
-        <dt>主力近 5 日 ATR</dt><dd id="kAtr">—</dd>
-        <dt>Call Wall / Put Wall</dt><dd id="kWalls">—</dd>
-      </dl>
-      <p id="readout" class="read"></p>
-      <div id="btLight" class="btlight" hidden></div>
-    </div>
-    <div class="panel">
-      <div class="head">
-        <h2>Gamma 曲線：假設主力期貨移動到不同價位時的總 GEX（各月同比例移動）</h2>
-        <div class="legend"><span><i style="background:var(--all)"></i>合併</span><span><i style="background:var(--wed)"></i>近月期權</span><span><i style="background:var(--fri)"></i>次月期權</span><span><i style="background:var(--mon)"></i>遠月期權</span><span><i style="background:var(--flip)"></i>Flip</span></div>
-      </div>
-      <div class="chartbox"><canvas id="profileChart" aria-label="Gamma 曲線"></canvas></div>
-      <div class="sub">縱軸：萬元／主力每變動 1%。曲線穿越 0 的位置即 Flip；實心點為各曲線的 Flip。</div>
-    </div>
-  </section>
-
-  <div class="exportbar">
-    <h2>各區塊小結與具體操作</h2>
-    <div class="exbtns">
-      <button type="button" data-ex="copy" data-g="all">複製全部</button>
-      <button type="button" data-ex="md" data-g="all" class="dl">下載全部 .md</button>
-      <button type="button" data-ex="txt" data-g="all" class="dl">下載全部 .txt</button>
-    </div>
-  </div>
-  <section class="groups" id="groups"></section>
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <div class="sub">判讀以「合併」Gamma 體制為主軸（造市商避險的是整本帳），所有價位以 PTA 主力期貨表示，選擇權組合列出該月份實際履約價。日波動統一取剩餘約 30 天到期的價平 IV；停損緩衝為 0.5 個主力近 5 日 ATR，價差寬度為 1 個 ATR 取整到履約價間距，手動上傳或範例資料時以 1.6 倍日波動估算 ATR；選擇權組合以前一日結算價估算。結果會隨上方「方向假設」改變，規則自動產生，僅供判讀參考，不構成投資建議。</div>
-
   <section class="panel">
-    <div class="head">
-      <h2>各履約價淨 GEX（現價附近 ±5%）</h2>
-      <div class="legend"><span><i style="background:var(--wed)"></i>近月期權</span><span><i style="background:var(--fri)"></i>次月期權</span><span><i style="background:var(--mon)"></i>遠月期權</span></div>
-    </div>
-    <div class="chartbox tall"><canvas id="strikeChart" aria-label="各履約價淨 GEX"></canvas></div>
-    <div class="sub">正值長條：造市商在該履約價為正 Gamma（逆勢避險）；負值：負 Gamma（順勢避險）。最高正值為 Call Wall，最低負值為 Put Wall。</div>
-  </section>
-
-  <section class="panel">
-    <div class="head">
-      <h2>每日 Flip 走勢</h2>
-      <div class="legend"><span><i style="background:var(--accent)"></i>主力期貨結算價</span><span><i style="background:var(--flip)"></i>合併 Flip</span><span><i style="background:var(--wed)"></i>近月期權 Flip</span><span><i style="background:var(--fri)"></i>次月期權 Flip</span><span><i style="background:var(--mon)"></i>月選 Flip</span></div>
-    </div>
-    <div class="chartbox"><canvas id="historyChart" aria-label="每日 Flip 走勢"></canvas></div>
-    <div id="histNote" class="sub">結算價在合併 Flip 之上＝正 Gamma 日；跌破 Flip＝負 Gamma 日。依上方方向假設切換。</div>
-  </section>
-
-  <section id="paperPanel" class="panel" hidden>
-    <div class="head"><h2>規則總覽與模擬帳本</h2></div>
-    <div id="boardBody"></div>
-    <div id="paperBody"></div>
-  </section>
-
-  <section class="panel">
-    <div class="head"><h2>到期明細</h2>
-      <div class="quick" role="group" aria-label="快速選擇到期">
-        <button type="button" data-pick="all">全部</button><button type="button" data-pick="N1">只看近月</button><button type="button" data-pick="N2">只看次月</button><button type="button" data-pick="N1N2">近月＋次月</button><button type="button" data-pick="M">只看遠月</button><button type="button" data-pick="near">近 2 檔</button>
-      </div>
-    </div>
-    <div id="incStatus" class="incstatus" aria-live="polite"></div>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th>納入</th><th>契約</th><th>到期日</th><th>剩餘天數</th><th>Call OI</th><th>Put OI</th><th>價平 IV</th><th>GEX 萬元/1%</th><th>Flip</th><th>Call Wall</th><th>Put Wall</th></tr></thead>
-        <tbody id="expTable"></tbody>
-        <tfoot id="expFoot"></tfoot>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <details>
-      <summary>資料取得與計算方法</summary>
+      <h2>資料取得與計算方法</h2>
       <ol>
         <li>回測燈號與規則：GitHub 上手動執行「PTA Gamma Flip 長期回測」會逐日下載 PTA 期權上市（2019/12）以來的鄭商所行情，計算每天的合併 Flip，再檢驗：紅綠燈對隔日波幅的預測力、預估波幅模型、賣方兩級（k=2.5／3.0）、買方兩條、均線跌破買 Call、VRP 與 Put 偏斜。燈號區塊、今日重點、規則總覽的統計都來自 backtest/signal.json，重跑回測會自動更新。鄭商所沒有公布買賣報價，回測與模擬帳本一律用結算價成交、每腳扣 1 元／噸。到期日依實際有資料的交易日推算；持有到期以標的期貨的到期日結算價計算內含價值。</li>
         <li>和台指期版的差異：PTA 期權是月選，賣方一筆持有約 15～20 個交易日，同時持有的部位會重疊；均線以主力連續（轉倉日用同一合約的報酬率銜接）計算；鄭商所夜盤（21:00～23:00）的成交併入下一個交易日的日行情，沒有單獨的夜盤燈號；沒有三大法人資料，所以沒有自營商模式。</li>
@@ -299,8 +299,10 @@ code{font-family:var(--f-mono);font-size:12px;background:var(--chip);padding:1px
         <li>到期日依鄭商所規則：標的期貨交割月份前一個月第 15 個日曆日之前（含該日）的倒數第 3 個交易日；遇大陸長假可能需手動調整。</li>
       </ol>
       <div class="sub">方向假設會決定曲線正負。PTA 期權產業避險與做市商報價並存，兩種假設都值得對照。</div>
-    </details>
   </section>
+    </div></details>
+  </section>
+  <div class="sub">小結與操作依當日 Gamma 結構與回測規則自動產生，僅供判讀參考，不構成投資建議。</div>
 </div>
 
 <script>
@@ -473,6 +475,17 @@ const flipMarker={id:"flipMarker",afterDatasetsDraw(ch,args,opts){
   if(y){const py=y.getPixelForValue(0);if(py>=a.top&&py<=a.bottom){ctx.strokeStyle=css("--muted");ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();}}
   ctx.restore();}};
 
+let deskM=null,SNAPX={};
+const RSK=["Gex","Exp","Rules","Paper","Hist","Src"];
+function renderDesk(){
+  const el=$("desk");
+  deskM=state.source==="auto"?deskModel({bt:BT,F:state.spot,atr:state.atr,rows:state.rows,val:state.val,hist:history,paper:PAPER,tradeDate:state.tradeDate,
+    health:HEALTH,ohlc:SNAPX.ohlc,fut:MAIN,rets:SNAPX.rets,cfg:sizeCfg(),gen:SNAPX.gen}):null;
+  if(!deskM){el.innerHTML=`<div class="dk-empty"><b>PTA Gamma Flip｜每日交易台</b><br>${state.source==="auto"?"這份每日資料缺少回測燈號，交易台暫時無法顯示。":"目前是"+(state.source==="demo"?"範例資料":"手動上傳的資料")+"，交易台只在每日自動資料下顯示；Gamma 結構請看下方「研究與明細」。"}</div>`;
+    for(const k of RSK)$("rs"+k+"S").textContent="";return;}
+  el.innerHTML=deskHtml(deskM,{narrow:matchMedia("(max-width:720px)").matches});deskWire(el,deskM,renderDesk);
+  const sm=deskSummaries(deskM);for(const k of RSK)$("rs"+k+"S").textContent=sm[k.toLowerCase()]||"";
+}
 function render(){
   if(!state.rows.length)return;
   const r=(+$("rate").value||0)/100,S=state.spot,pct=Math.min(20,Math.max(2,+$("scanPct").value||8))/100;
@@ -509,10 +522,9 @@ function render(){
   else{card.classList.add("neg");pill="負 Gamma｜波動放大";read=`主力每跌 1%，造市商需再賣出約 ${fmt(Math.abs(hNow),0)} 手期貨，漲則追買，趨勢容易延續${fl?`，站回 ${fmt(fl,0)} 前波動偏大`:""}。`;}
   $("regimePill").textContent=pill;$("readout").textContent=read;
   {const el=$("btLight"),h=state.source==="auto"?btHtml(BT,state.spot,state.atr,state.rows,state.val):"";el.hidden=!h;el.className="btlight "+(BT?.bucket||"");el.innerHTML=h;}
-  {const h=state.source==="auto"?paperHtml(PAPER):"",b=state.source==="auto"?boardHtml(BT?.stats?._board,PAPER):"";$("paperPanel").hidden=!(h||b);$("paperBody").innerHTML=h;$("boardBody").innerHTML=b;}
+  {const h=state.source==="auto"?paperHtml(PAPER):"",b=state.source==="auto"?boardHtml(BT?.stats?._board,PAPER):"";if(h)$("paperBody").innerHTML=h;$("boardBody").innerHTML=b;$("rsPaper").hidden=!h;$("rsRules").hidden=!b&&!(state.source==="auto"&&BT);}
   {const el=$("healthBar"),h=state.source==="auto"?healthHtml(state.tradeDate,HEALTH):"";el.hidden=!h;el.innerHTML=h;}
-  {const el=$("summaryCard"),pl=state.source==="auto"?todayPlan(BT,state.spot,state.atr,state.rows,state.val):null,h=summaryHtml(pl,sizeCfg());
-   el.hidden=!h;el.className="summary "+(pl?pl.light:"");el.innerHTML=h;wireSummary(el,render);}
+  renderDesk();
 
   // group cards —— 以「合併」Gamma 體制為主軸，各區塊提供自己的到期結構、到期後 Flip 位移與可執行的價位
   const gc=$("groups");gc.innerHTML="";
@@ -871,34 +883,6 @@ function lotsFor(plan,cfg){
   if(plan.straddle)out.straddle={lots:one(plan.straddle.c+plan.straddle.p)};
   return out;
 }
-function summaryHtml(plan,cfg){
-  if(!plan)return "";
-  const n0=v=>Math.round(v).toLocaleString("zh-TW"),f1=v=>(+v).toFixed(1),red=plan.light==="red",L=lotsFor(plan,cfg),N=plan.N;
-  const tag=k=>{const s=plan.status&&plan.status(k);return s?` <span class="bstat ${s.cls}">${s.st}</span>`:"";};
-  const lt=k=>cfg&&L[k]!=null?`，建議 <b>${L[k].lots} 手</b>${L[k].perSet?`（每組保證金約 ${n0(L[k].perSet)} 元）`:""}`:"";
-  const lines=[`<li class="${red?"neg":"pos"}"><b>${red?"紅燈":"綠燈"}</b>（日盤收盤）｜預估下一個交易日主力真實波幅 ${plan.E?`<b>±${n0(plan.E/2)}</b>（全幅約 ${n0(plan.E)} 元）`:"—"}｜最近月份 ${N.code} 期權，剩 ${N.n} 個交易日（標的 ${n0(N.F1)}）</li>`];
-  for(const s of plan.sells)lines.push(`<li>賣方${s.name}（k=${s.k}）${tag(s.name)}：${s.ok?`賣 <b>${n0(s.c.K)}C</b>＋<b>${n0(s.p.K)}P</b>（結算價合計 ${f1(s.credit)} 元／噸）${lt(s.name)}`:`<span class="muted">不進場（${s.why}）</span>`}</li>`);
-  if(plan.skewHi)lines.push(`<li class="neg">Put 偏斜在近 60 日高檔 → 賣方手數減半（已反映在建議手數）</li>`);
-  lines.push(`<li>買方跨式${tag("買方跨式")}：${plan.straddle?`紅燈＋波動放大 → 買 <b>${n0(plan.straddle.K)}C＋${n0(plan.straddle.K)}P</b>（合計 ${f1(plan.straddle.c+plan.straddle.p)} 元）${lt("straddle")}`:`<span class="muted">條件不成立（需紅燈且 ATR 放大）</span>`}</li>`);
-  lines.push(`<li>買方 Call${tag("買方Call")}：${plan.buyCall?`紅燈＋下跌 → 買 <b>${n0(plan.buyCall.K)}C</b>（${f1(plan.buyCall.px)}）${lt("buyCall")}`:`<span class="muted">條件不成立</span>`}</li>`);
-  lines.push(`<li>均線跌破${tag("均線Call")}：${plan.ma?`跌破 ${plan.ma.lines.map(x=>x+"MA").join("、")} → 買 <b>${n0(plan.ma.K)}C</b>（${f1(plan.ma.px)}）${lt("ma")}`:`<span class="muted">今天沒有訊號</span>`}</li>`);
-  const cfgTxt=cfg?`資金 ${n0(cfg.cap)} 元、可承受回撤 ${cfg.dd}%、保證金最多用 ${cfg.mu}%、買方單筆最多虧 ${cfg.loss}%、期貨保證金比例 ${cfg.rate}%`:"尚未設定資金，按「部位設定」輸入後會顯示建議手數";
-  return `<div class="sum-head"><h2>今日重點</h2><button type="button" id="sizeBtn" class="ghost">部位設定</button></div><ol class="sum-list">${lines.join("")}</ol>
-<p class="paper-note">${cfgTxt}。手數＝min（資金×可承受回撤 ÷（規則回測最大回撤×5 噸），資金×保證金上限 ÷（每組保證金×同時持有組數，最多以 5 組計））；賣出保證金依鄭商所公式（權利金＋max(期貨保證金−虛值額／2, 期貨保證金／2)，寬跨式取較高一腿＋另一腿權利金）估算，期貨保證金比例請依期貨商實際收取調整。</p>
-<form id="sizeForm" class="sizeform" hidden><label>資金（元）<input name="cap" type="number" min="0" step="10000" inputmode="numeric" value="${cfg?cfg.cap:""}"></label>
-<label>可承受最大回撤 %<input name="dd" type="number" min="1" max="50" step="1" value="${cfg?cfg.dd:10}"></label>
-<label>保證金最多使用 %<input name="mu" type="number" min="5" max="100" step="5" value="${cfg?cfg.mu:50}"></label>
-<label>買方單筆最多虧 %<input name="loss" type="number" min="0.1" max="10" step="0.1" value="${cfg?cfg.loss:1}"></label>
-<label>期貨保證金比例 %<input name="rate" type="number" min="3" max="30" step="0.5" value="${cfg?cfg.rate:10}"></label>
-<button type="submit" class="btn primary">儲存</button></form>`;
-}
-function wireSummary(el,rerender){
-  const b=el.querySelector("#sizeBtn"),f=el.querySelector("#sizeForm");if(!b||!f)return;
-  b.onclick=()=>{f.hidden=!f.hidden;};
-  f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),v={cap:+d.get("cap")||0,dd:+d.get("dd")||10,mu:+d.get("mu")||50,loss:+d.get("loss")||1,rate:+d.get("rate")||10};
-    if(v.cap>0)sizeSave(v);else{try{localStorage.removeItem(SIZE_KEY);}catch(x){}}rerender();};
-}
-
 function expiryStats(code,rows,S,r){
   const byK={};for(const x of rows){const o=byK[x.K]||(byK[x.K]={c:0,p:0});o[x.isCall?"c":"p"]+=x.oi;}
   const ks=Object.keys(byK).map(Number).sort((a,b)=>a-b);
@@ -997,6 +981,443 @@ function groupAdvice(g,{gg,w,expInfo},{S,r,grid,incRows,byExp,gAll,fAll,wAll,sd,
   return {regime,label,tagCls,verdict,levels,plan,fPost,gPost,next,sT,share,turnsNeg,turnsPos,expList};
 }
 
+const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-line:#D9DFE7;--d-line2:#E4E9F0;--d-soft:#F4F6F9;--d-chip:#E9EDF2;--d-chipink:#33415A;
+--d-navy:#12305C;--d-navybg:#E5ECF7;--d-okbg:#E3F3EA;--d-okfg:#0A5A39;--d-okline:#A9D9BF;--d-badbg:#FBE9E7;--d-badfg:#8C1D18;--d-teal:#0F766E;--d-tealbg:#DDF3EF;--d-dash:#9AA8BD;--d-bar:#E4E9F0;--d-est:#B9CBE8;
+--t-iv:#ECE6FA;--t-ivf:#47288C;--t-rv:#DCEEFB;--t-rvf:#0B4A73;--t-atr:#FCEFC7;--t-atrf:#6E4300;--t-e:#D8F1EF;--t-ef:#0B5550;--t-sk:#FADFEB;--t-skf:#832052;--d-coi:#7A4100;--d-flip:#B3261E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dk,:root:not([data-theme="light"]) .rs{--d-card:#161D27;--d-ink:#E6EBF2;--d-mut:#9AA8BD;--d-line:#2A3443;--d-line2:#253041;--d-soft:#1C2532;--d-chip:#243042;--d-chipink:#C6D0DE;
+--d-navy:#9DBEFF;--d-navybg:#1B2A44;--d-okbg:#123B2B;--d-okfg:#8BE5B5;--d-okline:#1F5A41;--d-badbg:#4A1F1B;--d-badfg:#FFB4AB;--d-teal:#6FD9CC;--d-tealbg:#12332F;--d-dash:#51607A;--d-bar:#243042;--d-est:#35507F;
+--t-iv:#2A2147;--t-ivf:#D2C4FF;--t-rv:#12324A;--t-rvf:#A6D6FF;--t-atr:#3D3010;--t-atrf:#FFD98A;--t-e:#0F3532;--t-ef:#8FE3DA;--t-sk:#44182C;--t-skf:#FFB3D1;--d-coi:#F0B46A;--d-flip:#FF8A80}}
+:root[data-theme="dark"] .dk,:root[data-theme="dark"] .rs{--d-card:#161D27;--d-ink:#E6EBF2;--d-mut:#9AA8BD;--d-line:#2A3443;--d-line2:#253041;--d-soft:#1C2532;--d-chip:#243042;--d-chipink:#C6D0DE;
+--d-navy:#9DBEFF;--d-navybg:#1B2A44;--d-okbg:#123B2B;--d-okfg:#8BE5B5;--d-okline:#1F5A41;--d-badbg:#4A1F1B;--d-badfg:#FFB4AB;--d-teal:#6FD9CC;--d-tealbg:#12332F;--d-dash:#51607A;--d-bar:#243042;--d-est:#35507F;
+--t-iv:#2A2147;--t-ivf:#D2C4FF;--t-rv:#12324A;--t-rvf:#A6D6FF;--t-atr:#3D3010;--t-atrf:#FFD98A;--t-e:#0F3532;--t-ef:#8FE3DA;--t-sk:#44182C;--t-skf:#FFB3D1;--d-coi:#F0B46A;--d-flip:#FF8A80}
+.dk{display:flex;flex-direction:column;gap:20px;font-size:14px;line-height:1.55;color:var(--d-ink);min-width:0}
+.dk *{box-sizing:border-box}
+.dk .mono{font-family:"IBM Plex Mono","JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.dk h1,.dk h2,.dk h3{margin:0;font-family:inherit;letter-spacing:0}
+.dk small{display:block;font-size:12px;color:var(--d-mut);font-weight:400}
+.dk .mute{color:var(--d-mut)}
+.dk-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.dk-title{display:flex;align-items:baseline;gap:10px;flex-grow:1}
+.dk-title span{font-size:20px;font-weight:700;letter-spacing:.02em}.dk-title small{display:inline;font-size:13px}
+.dk-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.dk-chip{padding:5px 12px;border-radius:999px;background:var(--d-card);border:1px solid var(--d-line)}
+.dk-chip.ok{background:var(--d-okbg);border-color:var(--d-okline);color:var(--d-okfg)}.dk-chip.warn{background:var(--d-badbg);border-color:var(--d-badfg);color:var(--d-badfg)}
+.dk-seg{display:inline-flex;border-radius:999px;overflow:hidden;border:1px solid var(--d-navy)}
+.dk-seg span{padding:5px 12px;background:var(--d-card);color:var(--d-mut)}.dk-seg span.on{background:#12305C;color:#fff;font-weight:700}
+.dk-btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--d-navy);background:var(--d-card);color:var(--d-navy);font:inherit;font-weight:500;cursor:pointer}
+.dk-btn.solid{background:#12305C;color:#fff;border-color:#12305C}
+.dk-size{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:14px 16px;border-radius:12px;background:var(--d-card);border:1px solid var(--d-line);font-size:13px}
+.dk-size label{display:grid;gap:3px}.dk-size input{width:150px;max-width:100%;min-height:40px;padding:0 10px;border:1px solid var(--d-line);border-radius:8px;background:var(--d-card);color:var(--d-ink);font:inherit}
+.dk-note{flex:1 1 100%;font-size:12px;color:var(--d-mut)}
+.dk-hero{display:flex;flex-wrap:wrap;border-radius:14px;overflow:hidden;background:#0F1B2D;color:#fff}
+.dk-hl{flex:999 1 560px;min-width:0;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
+.dk-eb{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9FB3D1}
+.dk-hero h1{font-size:34px;line-height:1.25;font-weight:700;color:#fff;text-wrap:balance}
+.dk-rows{display:flex;flex-direction:column;gap:8px}
+.dk-rows>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:16px}
+.dk-rows .k{padding:2px 10px;border-radius:6px;background:#1D2C45;color:#9FB3D1;font-size:13px;font-weight:700}.dk-rows .w{color:#D5DEEC;min-width:0}
+.dk-st{flex:0 0 auto;padding:3px 12px;border-radius:999px;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.dk-st.in{background:#1F7A4D}.dk-st.no{background:#B45309}.dk-st.na{background:#51607A}
+.dk-st.sm{padding:2px 10px;font-size:12px}.dk-st.lg{padding:6px 14px}
+.dk-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:#9FB3D1}.dk-lg>span:last-child{order:-1}
+.dk-lights{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:500}
+.dk-light{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px}
+.dk-light i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.dk-light.green{background:#123B2B;color:#8BE5B5}.dk-light.green i{background:#3DD68C}
+.dk-light.red{background:#5A1F1B;color:#FFB4AB}.dk-light.red i{background:#FF6B5C}
+.dk-lchip{padding:6px 12px;border-radius:999px;background:#1D2C45;color:#D5DEEC}
+.dk-stripw{display:flex;flex-direction:column;gap:6px;min-width:0}.dk-stripw .cap{font-size:12px;color:#9FB3D1}
+.dk-strip{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.dk-day{flex:0 0 60px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dk-day .b{width:100%;height:22px;border-radius:5px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#1D2C45;color:#9FB3D1}
+.dk-day .b.red{background:#5A1F1B;color:#FFB4AB}.dk-day .b.green{background:#123B2B;color:#8BE5B5}
+.dk-day .m{font-size:11px;color:#9FB3D1}.dk-day .m.on{font-weight:700;color:#fff}
+.dk-day .d{font-size:10px;color:#9FB3D1;white-space:nowrap}
+.dk-day .s{width:100%;height:18px;border-radius:4px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dk-day .s.W,.dk-slg i.W{background:#1E4E8C;color:#D6E8FF}.dk-day .s.F,.dk-slg i.F{background:#6B3FA0;color:#EBDDFF}
+.dk-day .c{font-size:10px;color:#9FB3D1}.dk-day .c.W{color:#D6E8FF}.dk-day .c.F{color:#EBDDFF}
+.dk-slg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;color:#9FB3D1}.dk-slg span{display:inline-flex;align-items:center;gap:5px}.dk-slg i{font-style:normal;padding:1px 6px;border-radius:4px;font-weight:700}
+.dk-night{padding:10px 12px;border-radius:10px;border:1px dashed #51607A;display:flex;flex-direction:column;gap:6px}
+.dk-night.on{border-style:solid;border-color:#FFD9A0;background:#1D2C45}
+.dk-night .t{font-size:12px;font-weight:700;color:#FFD9A0}.dk-night .t b{padding:1px 8px;border-radius:999px;background:#B45309;color:#fff}
+.dk-night .r{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:#D5DEEC}.dk-night .r b{color:#fff}.dk-night .n{font-size:12px;color:#9FB3D1}
+.dk-hr{flex:1 1 380px;min-width:0;padding:28px 32px;background:#16263F;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-content:center}
+.dk-hr>div{display:flex;flex-direction:column;gap:2px;min-width:0}.dk-hr .k{font-size:12px;color:#9FB3D1}.dk-hr .v{font-size:12px;color:#D5DEEC}
+.dk-hr .big{font-size:30px;font-weight:600}.dk-hr .mid{font-size:22px;font-weight:600}
+.dk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:16px;align-items:start}
+.dk-two.b{align-items:stretch}
+.dk-card{min-width:0;border-radius:14px;background:var(--d-card);border:1px solid var(--d-line)}
+.dk-side>summary{list-style:none;cursor:pointer;padding:20px 24px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.dk-side>summary::-webkit-details-marker,.dk-fold2>summary::-webkit-details-marker,.rs summary::-webkit-details-marker{display:none}
+.dk-side:not([open])>summary{padding-bottom:18px}
+.dk-side .tl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}.dk-side h2{font-size:20px;font-weight:700}.dk-side .sub{font-size:13px;color:var(--d-mut)}
+.dk-side .meta{flex:1 1 100%;font-size:13px;color:var(--d-mut);display:none}.dk-side:not([open]) .meta{display:block}
+.dk-side .bd{padding:14px 24px 22px;display:flex;flex-direction:column;gap:14px}
+.dk-h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.dk-h3 h3{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--d-mut)}
+.dk-cnt{padding:2px 9px;border-radius:999px;background:var(--d-chip);color:var(--d-chipink);font-size:12px;font-weight:700;white-space:nowrap}
+.dk-conds{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.dk-conds li{padding:10px 0;display:flex;align-items:flex-start;gap:12px}.dk-conds li+li{border-top:1px solid var(--d-line2)}
+.dk-no{flex:0 0 22px;height:22px;border-radius:50%;background:var(--d-chip);color:var(--d-chipink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dk-cb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}.dk-ct{font-weight:500}.dk-cd{font-size:13px;color:var(--d-mut)}
+.dk-gap{font-size:13px;color:var(--d-navy)}.dk-gap b{padding:1px 7px;margin-right:6px;border-radius:4px;background:var(--d-navybg);font-size:12px}
+.dk-ok{flex:0 0 auto;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--d-chip);color:var(--d-chipink)}
+.dk-ok.y{background:var(--d-okbg);color:var(--d-okfg)}.dk-ok.bad{background:var(--d-badbg);color:var(--d-badfg)}
+.dk-row{padding:10px 12px;border-radius:10px;background:var(--d-soft);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}.dk-row>span:last-child{color:var(--d-mut)}
+.dk-order{padding:12px 14px;border-radius:10px;border:2px solid #1F7A4D;display:flex;flex-direction:column;gap:10px}
+.dk-order.ex{border:1px dashed var(--d-dash)}
+.dk-order .h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px}.dk-order .h>span:not(.dk-st){color:var(--d-mut)}
+.dk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.dk-f{min-width:0;display:flex;flex-direction:column;gap:1px}.dk-f span{font-size:12px;color:var(--d-mut)}.dk-f b{font-weight:600;font-size:14px;overflow-wrap:anywhere}.dk-f b.mute{color:var(--d-mut)}
+.dk-warn{font-size:13px;color:var(--d-badfg)}.dk-perf{font-size:13px;color:var(--d-mut)}
+.dk-foot{padding-top:12px;border-top:1px solid var(--d-line2);display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:auto}
+.dk-fold2{border-radius:10px;background:var(--d-soft)}
+.dk-fold2>summary{list-style:none;cursor:pointer;min-height:48px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+.dk-fold2 .far{flex:1 1 100%;color:var(--d-mut)}.dk-fold2>div{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.dk .pm::before,.rs .pm::before{content:"＋";font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--d-mut)}
+.dk details[open]>summary .pm::before,.rs details[open]>summary .pm::before{content:"－"}
+.dk-levels,.dk-vol,.dk-pos{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.dk-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}.dk-hd h2{font-size:17px;font-weight:700}.dk-hd span{font-size:13px;color:var(--d-mut)}
+.dk-levels{container-type:inline-size}.dk-axw,.dk-out{display:none}.dk-axis{position:relative}
+.dk-klg span:has(i){display:none}.dk table td,.dk table th{font-family:inherit}.dk table td.mono{font-family:"IBM Plex Mono","JetBrains Mono",ui-monospace,monospace}
+@container (min-width:1000px){.dk-axw{display:block}.dk-out{display:flex}.dk-klg span:has(i){display:inline-flex}}
+.dk-axis .bar{position:absolute;left:0;right:0;top:74px;height:14px;border-radius:7px;background:var(--d-bar)}
+.dk-axis .bnd{position:absolute;top:74px;height:14px}.dk-axis .bnd.e{background:var(--d-est)}.dk-axis .bnd.d{background:var(--d-navy)}
+.dk-axis .spot{position:absolute;top:58px;width:2px;height:46px;margin-left:-1px;background:var(--d-ink)}
+.dk-axis .spotl{position:absolute;top:6px;padding-left:8px;display:flex;flex-direction:column;white-space:nowrap}.dk-axis .spotl.r{transform:translateX(-100%);padding:0 8px 0 0;align-items:flex-end}
+.dk-axis .spotl span{font-size:12px;color:var(--d-mut)}.dk-axis .spotl b{font-size:22px;font-weight:600;line-height:1.2}
+.dk-axis .tick{position:absolute;top:70px;width:2px;margin-left:-1px;background:var(--d-mut);opacity:.7}
+.dk-axis .lab{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;background:var(--d-card);padding:0 4px;line-height:1.35}
+.dk-axis .lab b{font-size:15px;font-weight:600}.dk-axis .lab span{font-size:12px;color:var(--d-mut)}.dk-axis .lab i{font-style:normal;font-size:12px;font-weight:700;color:var(--d-chipink)}
+.dk-axis .tick.est{background:var(--d-navy)}
+.dk-axis .lab.est *{color:var(--d-navy)}.dk-axis .lab.flip *{color:var(--d-flip)}.dk-axis .tick.flip{background:var(--d-flip)}.dk-axis .lab.coi *{color:var(--d-coi)}.dk-axis .tick.coi{background:var(--d-coi)}
+.dk-axis .ends{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:12px;color:var(--d-mut)}
+.dk-out{flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:12px;color:var(--d-mut)}
+.dk-klg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:var(--d-mut)}.dk-klg span{display:inline-flex;align-items:center;gap:6px}
+.dk-klg i{width:18px;height:8px}.dk-klg i.day{background:var(--d-navy)}.dk-klg i.est{background:var(--d-est)}
+.dk-lvt{width:100%;max-width:760px;border-collapse:collapse;font-size:13px}
+.dk-lvt td{padding:8px 6px;border-bottom:1px solid var(--d-line2);vertical-align:top}.dk-lvt td:first-child{width:84px;font-weight:600;font-size:15px;padding-left:0}.dk-lvt td:last-child{text-align:right;white-space:nowrap;padding-right:0}
+.dk-lvt tr.now td{background:#0F1B2D;color:#fff;font-weight:700;border:0}.dk-lvt tr.now td:first-child{padding-left:8px;border-radius:8px 0 0 8px}.dk-lvt tr.now td:last-child{border-radius:0 8px 8px 0}
+.dk-lvt tr.est td{color:var(--d-navy)}.dk-lvt tr.flip td{color:var(--d-flip)}
+.dk-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.dk-sl{min-width:0;padding:10px 12px;border-radius:10px;display:flex;flex-direction:column;gap:2px}
+.dk-sl.a{background:var(--d-navybg);--c:var(--d-navy);--a:#12305C}.dk-sl.b{background:var(--d-tealbg);--c:var(--d-teal);--a:#0F766E}
+.dk-sl .hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}.dk-sl .hd b{color:var(--c)}.dk-sl .hd b.mono{font-size:16px}
+.dk-sl .no{flex:0 0 22px;height:22px;border-radius:50%;background:var(--a);color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.dk .dk-sl input[type=range]{display:block;width:100%;min-width:0;height:36px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--a)}
+.dk-sl .sc{position:relative;height:16px;font-size:11px;color:var(--d-chipink)}.dk-sl .sc span{position:absolute;transform:translateX(-50%)}.dk-sl .sc span:first-child,.dk-sl .sc span:last-child{transform:none}
+.dk-sl .tip{font-size:12px;color:var(--d-chipink)}
+.dk-vlg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--d-mut)}.dk-vlg span{display:inline-flex;align-items:center;gap:5px}
+.dk-tag{font-style:normal;padding:1px 8px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.dk-tag.hi{background:#C2410C}.dk-tag.mid{background:#51607A}.dk-tag.lo{background:#1D4ED8}.dk-tag.bad{background:#B3261E}.dk-tag.good{background:#1F7A4D}
+.dk-vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dk-tile{min-width:0;padding:12px 14px;border-radius:10px;display:flex;flex-direction:column;gap:4px;background:var(--bgc);color:var(--fgc)}
+.dk-tile.vrp{--bgc:var(--d-card);border:1px solid var(--d-dash)}.dk-tile.vrp.neg{--fgc:var(--d-badfg)}.dk-tile.vrp.pos{--fgc:var(--d-okfg)}
+.dk-tile.iv{--bgc:var(--t-iv);--fgc:var(--t-ivf)}.dk-tile.rv{--bgc:var(--t-rv);--fgc:var(--t-rvf)}.dk-tile.atr{--bgc:var(--t-atr);--fgc:var(--t-atrf)}.dk-tile.e{--bgc:var(--t-e);--fgc:var(--t-ef)}.dk-tile.sk{--bgc:var(--t-sk);--fgc:var(--t-skf)}
+.dk-tl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:12px}
+.dk-tv{font-size:22px;font-weight:600}.dk-td{font-size:12px}
+.dk-zone{position:relative;height:8px;border-radius:4px;margin:3px 0;background:linear-gradient(to right,#9DBCF0 0 20%,#C9D1DC 20% 80%,#F2A77C 80% 100%)}
+.dk-zone i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#0F1B2D;outline:1px solid #fff}
+.dk-tw{overflow-x:auto}.dk-pos table{width:100%;min-width:460px;border-collapse:collapse;font-size:13px}
+.dk-pos th{text-align:left;padding:6px 8px;font-weight:500;color:var(--d-mut);border-bottom:1px solid var(--d-line)}.dk-pos td{padding:8px;border-bottom:1px solid var(--d-line2);vertical-align:top}
+.dk-pos th:first-child,.dk-pos td:first-child{padding-left:0}.dk-pos td.none{padding:18px 0;color:var(--d-mut);border:0}
+.dk-m .dk-title{display:none}
+.dk-empty{padding:18px 22px;border-radius:14px;background:var(--d-card);border:1px solid var(--d-line);color:var(--d-mut)}
+.rs{border-radius:14px;background:var(--d-card);border:1px solid var(--d-line);overflow:hidden;color:var(--d-ink);min-width:0}
+.rs-hd{padding:16px 22px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-bottom:1px solid var(--d-line2)}.rs-hd h2{margin:0;font-size:17px;font-weight:700}.rs-hd span{font-size:13px;color:var(--d-mut)}
+.rs>details+details{border-top:1px solid var(--d-line2)}
+.rs>details>summary{list-style:none;cursor:pointer;min-height:48px;padding:12px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-weight:400}
+.rs>details>summary b{flex:0 0 200px;font-weight:700}.rs>details>summary .one{flex:1 1 240px;min-width:0;color:var(--d-mut);font-size:13px}
+.rs-bd{padding:4px 22px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rs-bd>.panel,.rs-bd>.card,.rs-bd .hero>.panel{box-shadow:none}
+.rs table.inst{width:100%;border-collapse:collapse;font-size:13px}.rs table.inst th,.rs table.inst td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--d-line2)}.rs table.inst th:first-child,.rs table.inst td:first-child{text-align:left;padding-left:0}.rs table.inst th{color:var(--d-mut);font-weight:500}
+@media (max-width:720px){
+.dk{gap:14px}.dk-title span{font-size:18px}.dk-chips{font-size:12px;gap:6px}.dk-chip,.dk-seg span{padding:4px 9px}
+.dk-hl{padding:18px 16px;gap:12px}.dk-hero h1{font-size:25px}.dk-rows>div{font-size:14px}
+.dk-hr{padding:16px;gap:14px 16px;flex-basis:100%}.dk-hr .big{font-size:24px}.dk-hr .mid{font-size:18px}
+.dk-day{flex-basis:52px}
+.dk-side>summary{padding:16px 16px 0}.dk-side:not([open])>summary{padding-bottom:14px}.dk-side .bd{padding:12px 16px 18px}.dk-side h2{font-size:18px}
+.dk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dk-levels,.dk-vol,.dk-pos{padding:16px}
+.dk-vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dk-tile{padding:10px}.dk-tv{font-size:19px}
+.rs-hd{padding:14px 16px}.rs>details>summary{padding:12px 16px}.rs>details>summary b{flex:1 1 auto}.rs>details>summary .one{flex:1 1 100%;padding-left:26px}.rs-bd{padding:4px 12px 16px}
+}
+.dk-weak{font-size:12px;color:#FFD9A0}
+@media (max-width:720px){.dk-pos table{min-width:0}.dk-pos td:nth-child(2),.dk-pos th:nth-child(2){display:none}}
+.dk-pos td,.dk-pos th{text-align:left;white-space:normal}.dk-lvt td{text-align:left}.dk-lvt td:last-child{text-align:right}
+`;
+/* 每日交易台：把「今天做不做、做什麼、離成立還差多少」整理成第一屏；回測與明細另外摺疊在「研究與明細」 */
+const DK_ST={in:"進場",no:"不進場",na:"無訊號"};
+const dkN=v=>v==null||!isFinite(v)?"—":Math.round(v).toLocaleString("zh-TW");
+const dkF=(v,d=1)=>v==null||!isFinite(v)?"—":(v<0?"−":"")+Math.abs(v).toFixed(d);
+const dkS=(v,d=1)=>v==null||!isFinite(v)?"—":(v<0?"−":"+")+Math.abs(v).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dkSN=v=>v==null||!isFinite(v)?"—":(v<0?"−":"+")+Math.round(Math.abs(v)).toLocaleString("zh-TW");
+const dkPct=(v,S)=>dkS((v/S-1)*100)+"%";
+function dkDate(iso){const [y,m,d]=String(iso).slice(0,10).split("-").map(Number);return new Date(y,m-1,d);}
+function dkMD(d){return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}（${wk(d)}）`;}
+function dkNextTD(iso){let d=dkDate(iso);for(let k=0;k<12;k++){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6&&!HOLI.has(isoD(d)))return d;}return d;}
+const DK_VOL=[["iv","隱含波動 IV30",1,"%","①","iv"],["rv","實際波動 RV",1,"%","① ②","rv"],["atr","近 5 日 ATR",1,"%","①","atr"],["e","預估全幅",2,"%","①","e"],["sk","Put 偏斜",1,"","①","sk"]];
+function dkVolCalc(V,days,n,F){
+  const f=(x,d,u,sg)=>(x<0?"−":sg&&x>0?"+":"")+Math.abs(x).toFixed(d)+u;
+  const rvS=dkRV(V.c,n),rvNow=rvS.length?rvS[rvS.length-1]:null,ivNow=V.iv.length?V.iv[V.iv.length-1]:null;
+  const tiles=DK_VOL.map(c=>{const all=c[0]==="rv"?rvS:V[c[0]],v=all.length?all[all.length-1]:null,a=all.slice(-days).filter(x=>x!=null),label=c[0]==="rv"?c[1]+n:c[1];
+    if(v==null||a.length<5)return {label,marks:c[4],cls:c[5],val:"—",lv:null,desc:"資料不足"};
+    const s=a.slice().sort((p,q)=>p-q),pct=Math.round(100*a.filter(x=>x<=v).length/a.length),lv=pct>=80?"高檔":pct<=20?"低檔":"中間",sg=c[0]==="sk";
+    const extra=c[0]==="atr"||c[0]==="e"?dkN(v/100*F)+" 元":"";
+    return {label,marks:c[4],cls:c[5],val:f(v,c[2],c[3],false),extra,lv,pct,
+      desc:`第 ${pct} 百分位；區間 ${f(s[0],c[2],c[3],sg)} – ${f(s[s.length-1],c[2],c[3],sg)}，中位數 ${f(s[Math.floor(s.length/2)],c[2],c[3],sg)}`};});
+  const d=ivNow!=null&&rvNow!=null?ivNow-rvNow:null;
+  return {tiles,vrp:{val:d==null?"—":f(d,1,"",true),neg:d!=null&&d<0,label:`波動溢價（IV30 − RV${n}）`,
+    desc:d==null?"資料不足":d<0?"為負：隱含波動低於實際波動，賣方沒有溢價":"為正：隱含波動高於實際波動，賣方有溢價"}};
+}
+const DK_VOLKEY="pta_vol_v1";
+function dkVolCfg(){let o={days:60,rv:20};try{const v=JSON.parse(localStorage.getItem(DK_VOLKEY)||"null");if(v){if(v.days>=20&&v.days<=250)o.days=+v.days;if(v.rv>=5&&v.rv<=120)o.rv=+v.rv;}}catch(e){}return o;}
+function dkVolGrid(V,days,n,F){
+  const R=dkVolCalc(V,days,n,F),tagc={"高檔":"hi","中間":"mid","低檔":"lo"};
+  return `<div class="dk-tile vrp ${R.vrp.neg?"neg":"pos"}"><div class="dk-tl"><span>${R.vrp.label} <b>②</b></span>${R.vrp.val==="—"?"":`<span class="dk-tag ${R.vrp.neg?"bad":"good"}">${R.vrp.neg?"不利":"有利"}</span>`}</div><span class="dk-tv mono">${R.vrp.val}</span><span class="dk-td">${R.vrp.desc}</span></div>`
+    +R.tiles.map(t=>`<div class="dk-tile ${t.cls}"><div class="dk-tl"><span>${t.label} <b>${t.marks}</b></span>${t.lv?`<span class="dk-tag ${tagc[t.lv]}">${t.lv}</span>`:""}</div><span class="dk-tv mono">${t.val}</span>${t.extra?`<span class="dk-td">${t.extra}</span>`:""}${t.lv?`<div class="dk-zone" role="img" aria-label="${t.label} 位於近 ${days} 個交易日第 ${t.pct} 百分位"><i style="left:${t.pct}%"></i></div>`:""}<span class="dk-td">${t.desc}</span></div>`).join("");
+}
+/* 到期日標記：PTA 期權為月選，模擬帳本裡有到期日與標的合約 */
+function dkSettle(d,known){const k=known&&known[isoD(d)];return k?{t:"W",code:k}:null;}
+/* 波動序列：隱含波動、ATR%、預估全幅%、Put 偏斜取自每日歷史；實際波動用主力合約日報酬依指定天數重算 */
+function dkVolData(hist,rets,m){
+  const H=(hist||[]).slice(-250);
+  return {iv:H.map(h=>h.iv30!=null?h.iv30*100:null),atr:H.map(h=>h.atr5&&h.F?h.atr5/h.F*100:null),sk:H.map(h=>h.skew!=null?h.skew*100:null),
+    e:H.map(h=>h.atr5&&h.F?m.a+m.b*h.atr5/h.F*100+(btBucketOf(h)==="red"?m.c:0):null),c:rets||H.map(h=>h.ret).filter(v=>v!=null)};
+}
+function dkRV(R,n){const L=R.length,out=[];for(let k=Math.max(n-1,L-250);k<L;k++){let s=0;for(let j=k-n+1;j<=k;j++)s+=R[j]*R[j];out.push(Math.sqrt(s/n)*Math.sqrt(252));}return out;}
+function dkRule(B,pp,key){
+  const r=B&&(B.rules||[]).find(x=>x.key===key),L=pp&&(pp.tiers||[]).find(t=>t.name===key),s=r?ruleStatus(r,L):null;
+  return {st:s?s.st+(s.cls!=="bad"&&L&&L.closed&&L.total<0?"｜目前實績為負":""):"",bad:!!s&&s.cls==="bad",warn:!!s&&s.cls==="warn",full:r&&r.full,
+    txt:L&&L.traded?`模擬帳本 ${L.traded} 筆、已結算 ${L.closed} 筆累計 ${dkS(L.total)} 元／噸`:"模擬帳本尚無實績",
+    bt:r&&r.full?`回測 ${r.full.n} 筆、平均 ${dkS(r.full.avg)} 元／噸（t≈${r.full.t==null?"—":(+r.full.t).toFixed(1)}）`:""};
+}
+
+function deskModel(c){
+  const {bt,F,atr,rows,val,paper,tradeDate}=c;
+  if(!bt||!bt.stats||!bt.stats._model||!rows||!rows.length||!tradeDate)return null;
+  const plan=todayPlan(bt,F,atr,rows,val);if(!plan)return null;
+  const m=bt.stats._model,B=bt.stats._board,meta=bt.stats._meta||{},cost=meta.cost||1,cfg=c.cfg||null,lots=lotsFor(plan,cfg),N=plan.N,F1=N.F1,n=N.n;
+  const red=bt.bucket==="red",E=plan.E,E1=E?E/F*F1:null,rate=(cfg&&cfg.rate?cfg.rate:10)/100;
+  const H=(c.hist||[]).filter(h=>h.date<=tradeDate),last=H.length&&H[H.length-1].date===tradeDate?H[H.length-1]:null;
+  let streak=0;if(last)for(let i=H.length-1;i>=0;i--){if(btBucketOf(H[i])===bt.bucket)streak++;else break;}
+  const prev=H.length>1&&last?btBucketOf(H[H.length-2]):null;
+  const lightWhy=bt.flip?`主力結算在合併 Flip ${dkN(bt.flip)} 之${red?"下":"上"}`:`±8% 內無 Flip，總 GEX 為${bt.gex<0?"負":"正"}`;
+  const weak=Math.abs(m.t_red||0)<2;
+
+  /* 賣方 */
+  const cK=N.ch.filter(x=>x.isCall).map(x=>x.K),pK=N.ch.filter(x=>!x.isCall).map(x=>x.K);
+  const Kmax=cK.length?Math.max(...cK):null,Kmin=pK.length?Math.min(...pK):null,room=Kmax!=null&&Kmin!=null?Math.min(Kmax-F1,F1-Kmin):null;
+  const tiers=plan.sells.map(s=>{const D=E1?s.k*E1*Math.sqrt(n):null,rs=dkRule(B,paper,s.name);
+    const o={name:s.name,k:s.k,ok:!!s.ok,D,fit:D!=null&&room!=null&&D<=room,D1:E1?s.k*E1:null,rs,
+      thr:room!=null&&E1?(room/(s.k*Math.sqrt(n)*F1)*100-m.a-(red?m.c:0))/m.b:null};
+    if(s.ok){const perSet=sellMargin(F1,s.c,s.p,rate),L=lots[s.name];
+      Object.assign(o,{Kc:s.c.K,Kp:s.p.K,pc:s.c.px,pp:s.p.px,credit:s.credit,perSet,lots:L?L.lots:null,net:s.credit-2*cost});}
+    return o;});
+  const good=tiers.filter(t=>t.ok&&!t.rs.bad),sellIn=good.length>0,fit=tiers.some(t=>t.fit);
+  const sell={st:sellIn?"in":"no",green:!red,fit,tiers,Kmax,Kmin,room,
+    reason:sellIn?good.map(t=>`${t.name}：賣 ${dkN(t.Kc)} Call＋${dkN(t.Kp)} Put，收 ${dkF(t.credit)} 元／噸`).join("；")
+      :red?"紅燈，賣方不做":!E?"缺少 ATR 資料，無法計算安全距離":!fit?"安全履約價超出報價範圍，無單可下":"有單的級別回測不支持，不列入結論"};
+  const vol=bt.vol||{};
+  sell.vrp=vol.vrp!=null?{v:vol.vrp*100,iv:vol.iv30*100,rv:vol.rv20*100}:null;
+  sell.skew=vol.skewPct!=null?{pct:Math.round(vol.skewPct*100),hi:vol.skewPct>=0.8}:null;
+  sell.prev=null;
+  if(!tiers.some(t=>t.ok)&&paper&&paper.recent){const e=paper.recent.filter(x=>x.tier==="標準"&&x.status!=="skip"&&x.Kc&&x.Kp&&x.side!=="buy").slice(-1)[0];
+    if(e){const cr=e.credit!=null?e.credit:(e.pc||0)+(e.pp||0);sell.prev={...e,credit:cr,perSet:sellMargin(e.F,{K:e.Kc,px:e.pc},{K:e.Kp,px:e.pp},rate),net:cr-2*cost};}}
+
+  /* 買方：三條規則，各自帶回測狀態；回測不支持的規則不列入今日結論 */
+  const flipGap=red?"":bt.flip?`跌破合併 Flip ${dkN(bt.flip)} 就轉紅，距現價 ${dkPct(bt.flip,F)}（${dkSN(bt.flip-F)} 元）。`:`現價 ±8%（${dkN(F*0.92)} – ${dkN(F*1.08)}）內沒有合併 Flip，要總 GEX 轉負或跌破新出現的 Flip 才轉紅。`;
+  const a0=H.length>=6?H[H.length-6]:null,ap=x=>x&&x.atr5&&x.F?x.atr5/x.F*100:null,apNow=ap(last),apOld=ap(a0);
+  const tk=(K,legs,px)=>({K,legs,px});
+  const rules=[
+    {key:"買方跨式",title:"紅燈＋波動放大 → 買價平跨式",trig:plan.straddle?tk(plan.straddle.K,`買 ${dkN(plan.straddle.K)} Call＋${dkN(plan.straddle.K)} Put`,plan.straddle.c+plan.straddle.p):null,lots:lots.straddle,be:"both",
+      conds:[{t:"燈號是紅燈",d:`今天是${red?"紅燈":"綠燈"}`,g:flipGap,ok:red},
+        {t:"近 5 日 ATR 比 5 個交易日前放大",d:apNow!=null&&apOld!=null?`現在 ${apNow.toFixed(2)}%，5 個交易日前 ${apOld.toFixed(2)}%`:"資料不足",g:apOld!=null?`近 5 日 ATR 要高於現價的 ${apOld.toFixed(2)}%（約 ${dkN(apOld/100*F)} 元）。`:"",ok:bt.expand===true}]},
+    {key:"買方Call",title:"紅燈＋當日下跌 → 買價平 Call",trig:plan.buyCall?tk(plan.buyCall.K,`買 ${dkN(plan.buyCall.K)} Call`,plan.buyCall.px):null,lots:lots.buyCall,be:"call",
+      conds:[{t:"燈號是紅燈",d:`今天是${red?"紅燈":"綠燈"}`,g:flipGap,ok:red},{t:"當日收跌",d:`主力當日 ${dkS(bt.ret,2)}%`,g:"需當日收跌。",ok:bt.ret!=null&&bt.ret<0}]},
+  ];
+  const ma=bt.ma||{},lines=Object.keys(ma.vals||{}).map(k=>({n:+k,v:ma.vals[k],rising:(ma.rising||{})[k],above:!!(ma.above||{})[k]}));
+  const abv=lines.filter(l=>l.above).sort((x,y)=>y.v-x.v),blw=lines.filter(l=>!l.above).sort((x,y)=>x.v-y.v),brk=(ma.breaks||[]).length>0,nm=l=>`${l.n}MA`,src=bt.maSrc||"主力連續";
+  const cand=abv.length?abv:lines;
+  rules.push({key:"均線Call",title:"首次跌破上揚均線 → 買價外 1% Call",trig:plan.ma?tk(plan.ma.K,`買 ${dkN(plan.ma.K)} Call`,plan.ma.px):null,lots:lots.ma,be:"call",
+    conds:[{t:"今天跌破 30／60／100MA 其中一條",d:brk?`今天跌破 ${ma.breaks.map(x=>x+"MA").join("、")}`:abv.length?`仍在 ${abv.map(nm).join("、")} 之上`:lines.length?"已在三條均線之下":"缺少均線資料",
+        g:abv.length?`收盤跌破 ${nm(abv[0])} ${dkN(abv[0].v)}，距現價 ${dkPct(abv[0].v,F)}（${dkSN(abv[0].v-F)} 元）。`:blw.length?`要先站回 ${nm(blw[0])} ${dkN(blw[0].v)}，距現價 ${dkPct(blw[0].v,F)}（${dkSN(blw[0].v-F)} 元）。`:"",ok:brk},
+      {t:"被跌破的均線今天高於昨天（上揚）",d:brk?"被跌破的均線上揚":cand.filter(l=>l.rising).length?`${cand.filter(l=>l.rising).map(nm).join("、")} 上揚`:"相關均線在下彎",g:"均線要先翻揚。",ok:brk||cand.some(l=>l.rising)},
+      {t:"跌破前連續 10 個交易日都收在該均線之上",d:brk?"跌破前連續 10 日站上":"今天沒有跌破，由每日管線在跌破當天判斷",g:"跌破當天往前 10 個交易日都要收在均線之上。",ok:brk}]});
+  for(const r of rules){r.rs=dkRule(B,paper,r.key);r.met=r.conds.filter(x=>x.ok).length;r.fire=!!r.trig&&!r.rs.bad;}
+  const fired=rules.filter(r=>r.fire),ghost=rules.filter(r=>r.trig&&r.rs.bad);
+  const buy={st:fired.length?"in":"na",rules,
+    reason:fired.length?fired.map(r=>`${r.trig.legs}（${dkF(r.trig.px)} 元／噸）`).join("；"):ghost.length?`${ghost.map(r=>r.key).join("、")}條件成立，但回測不支持，不列入結論`:"沒有規則成立"};
+  const sellIn2=sellIn,buyIn=fired.length>0;
+  const headline=sellIn2&&buyIn?"賣方、買方都有進場訊號":sellIn2?"賣方進場：賣出寬跨式":buyIn?`買方進場：${fired.map(r=>r.key==="買方跨式"?"買價平跨式":"買 Call").join("、")}`:"觀望，今天不建新倉";
+
+  /* 近 10 個交易日 */
+  const known={},marks={};
+  for(const e of (paper&&paper.recent)||[]){if(e.exp&&e.code)known[e.exp]=e.code;
+    if(e.status!=="skip"){const k=e.tier==="標準"||e.tier==="保守"?"賣":"買";(marks[e.date]=marks[e.date]||new Set()).add(k);}}
+  known[isoD(N.exp)]=N.code;
+  const strip=H.slice(-10).map(h=>{const d=dkDate(h.date);return {d:dkMD(d),b:btBucketOf(h),mk:marks[h.date]?[...marks[h.date]].join(""):"",st:dkSettle(d,known)};});
+
+  /* 關鍵價位（以主力結算價為中心；賣方履約價以最近月份標的計算） */
+  const near=rows.filter(x=>x.exp>val&&x.und===N.und),mx=isC=>{let b=null;for(const x of near)if(x.isCall===isC&&x.oi>0&&(!b||x.oi>b.oi))b=x;return b?b.Kr:null;};
+  const t0=tiers[0],lv=[];
+  const tag=(v,kind)=>kind==="C"?(v>F?"Call 價外":"Call 價內"):kind==="P"?(v<F?"Put 價外":"Put 價內"):v>F?"Call 價外":"Put 價外";
+  const add=(v,label,cls,kind,note)=>{if(v!=null&&isFinite(v))lv.push({v,label,cls:cls||"",tag:tag(v,kind),pct:dkPct(v,F),note:note||""});};
+  if(E){add(F+E/2,"預估上緣","est");add(F-E/2,"預估下緣","est");}
+  add(mx(true),`${N.code} Call 最大持倉`,"coi","C");add(mx(false),`${N.code} Put 最大持倉`,"","P");
+  if(bt.flip)add(bt.flip,red?"合併 Flip（站回轉綠燈）":"合併 Flip（跌破轉紅燈）","flip");
+  for(const l of lines)add(l.v,`${src} ${l.n}MA（${l.rising==null?"—":l.rising?"上揚":"下彎"}）`,"");
+  if(t0&&t0.D!=null){add(t0.ok?t0.Kc:F1+t0.D,`賣方 Call 最近可賣（${t0.name}）`,"sell","C",t0.fit?"":"無報價");add(t0.ok?t0.Kp:F1-t0.D,`賣方 Put 最近可賣（${t0.name}）`,"sell","P",t0.fit?"":"無報價");}
+  const oh=c.ohlc||[];
+  const levels={S0:F,lv,lo:Kmin,hi:Kmax,dayHi:oh[1]||null,dayLo:oh[2]||null,E};
+
+  /* 持倉監控（模擬帳本未平倉） */
+  const pos=((paper&&paper.recent)||[]).filter(e=>e.status==="open").map(e=>{const ex=dkDate(e.exp),fu=FUTS[e.und]&&FUTS[e.und].settle?FUTS[e.und].settle:F,buyS=e.side==="buy";
+    const val_=buyS?(e.Kc?Math.max(0,fu-e.Kc):0)+(e.Kp&&e.Kp!==undefined&&e.pp!=null?Math.max(0,e.Kp-fu):0):null;
+    return {name:`${buyS?e.tier:"賣方"+e.tier}｜${e.code}`,date:e.date.slice(5).replace("-","/"),legs:[e.Kc?dkN(e.Kc)+" C":"",e.Kp?dkN(e.Kp)+" P":""].filter(Boolean).join("／"),
+      cost:buyS?e.debit:e.credit,buyS,intr:val_,dist:[e.Kc?`Call ${dkPct(e.Kc,fu)}`:"",e.Kp?`Put ${dkPct(e.Kp,fu)}`:""].filter(Boolean).join("／"),left:tradingDaysTo(val,ex),exp:dkMD(ex)};});
+
+  return {plan,headline,sell,buy,light:bt.bucket,dayLight:bt.bucket,lightWhy,weak,tRed:m.t_red,streak,turned:prev&&prev!==bt.bucket,strip,
+    F,F1,S0:F,E,n,ret:bt.ret,ohlc:oh,fut:c.fut||"",flip:bt.flip||null,gex:bt.gex,code:N.code,und:N.und,exp:dkMD(N.exp),tradeDate,dataDay:dkMD(dkDate(tradeDate)),nextDay:dkMD(dkNextTD(tradeDate)),
+    health:c.health||null,levels,pos,cfg,rate,cost,atr,atrPct:atr&&F?atr/F*100:null,vol:dkVolData(H,c.rets,m),volCfg:dkVolCfg(),last,H,paper,B,gen:c.gen||"",rowsN:rows.length,src};
+}
+
+/* 研究與明細各區塊標題列的一行結論 */
+function deskSummaries(M){
+  const o={},L=M.last,pp=M.paper;
+  if(L)o.gex=`總 GEX ${dkS(L.naive_gex,0)} 萬元；近月 ${dkS(L.naive_gexN1,0)}、次月 ${dkS(L.naive_gexN2,0)}、遠月 ${dkS(L.naive_gexM,0)}；合併 Flip ${M.flip?dkN(M.flip):"±8% 內無"}`;
+  o.exp=`最近到期 ${M.code} 期權，${M.exp}，剩 ${M.n} 個交易日；各月份 Flip、持倉與操作建議`;
+  if(M.B&&M.B.rules){const bad=M.B.rules.filter(r=>ruleStatus(r,null).cls==="bad").length,w=M.B.rules.filter(r=>ruleStatus(r,null).cls==="warn").length;
+    o.rules=`${M.B.rules.length} 條規則：${M.B.rules.length-bad-w} 條回測支持${w?`、${w} 條前後段不一致`:""}、${bad} 條不支持；回測統計至 ${String(M.B.to||"").slice(5).replace("-","/")}`;}
+  if(pp&&pp.tiers){const g=k=>pp.tiers.find(t=>t.name===k),s=g("標準"),b=pp.tiers.filter(t=>t.k==null).reduce((x,t)=>x+(t.total||0),0),op=pp.tiers.reduce((x,t)=>x+(t.open||0),0);
+    o.paper=`自 ${String(pp.start||"").slice(5).replace("-","/")} 起；賣方標準 ${s?dkS(s.total):"—"} 元／噸；買方合計 ${dkS(b)} 元／噸；未平倉 ${op} 筆`;}
+  if(M.H&&M.H.length){const a=M.H.slice(-20).map(h=>h.F).filter(v=>v!=null);o.hist=`近 ${a.length} 個交易日主力結算價在 ${dkN(Math.min(...a))} – ${dkN(Math.max(...a))} 之間`;}
+  o.src=`鄭商所；${dkN(M.rowsN)} 筆期權結算價；產生時間 ${M.gen?M.gen.slice(5,16).replace("-","/").replace("T"," "):"—"}`;
+  return o;
+}
+
+function deskHtml(M,opt){
+  const nar=!!(opt&&opt.narrow),F=M.F,F1=M.F1,s=M.sell,b=M.buy,cfg=M.cfg;
+  const pill=(st,pre)=>`<span class="dk-st ${st}">${pre||""}${DK_ST[st]}</span>`;
+  const cnt=(a,n)=>`<span class="dk-cnt">${a}／${n} 符合</span>`;
+  const gap=t=>t?`<span class="dk-gap"><b>還差</b>${t}</span>`:"";
+  const cond=(i,title,detail,g,ok,okTxt,noTxt,noCls)=>`<li><span class="dk-no">${i}</span><div class="dk-cb"><span class="dk-ct">${title}</span><span class="dk-cd">${detail}</span>${ok?"":gap(g)}</div><span class="dk-ok ${ok?"y":noCls||"n"}">${ok?okTxt||"符合":noTxt||"未符合"}</span></li>`;
+  const fld=(k,v,sub,mute)=>`<div class="dk-f"><span>${k}</span><b class="mono${mute?" mute":""}">${v}</b><span>${sub||""}</span></div>`;
+  const lightTxt=x=>x==="red"?"紅燈":"綠燈";
+  const rtag=rs=>rs.st?`<span class="dk-ok ${rs.bad?"bad":rs.warn?"n":"y"}">${rs.st}</span>`:"";
+
+  const hc=M.health,q=hc&&hc.iv!=null?Math.round(hc.iv*100):null,hOk=!hc||(hc.rows>=50&&(hc.iv==null||hc.iv>=0.5)&&hc.atr!==false);
+  const top=`<header class="dk-top"><div class="dk-title"><span>PTA Gamma Flip</span><small>每日交易台</small></div>
+<div class="dk-chips"><span class="dk-chip">資料日 <b>${M.dataDay}</b>日盤結算</span><span class="dk-chip">適用交易日 <b>${M.nextDay}</b></span><span class="dk-chip ${hOk?"ok":"warn"}">${hOk?"資料正常":"資料不完整"}${q!=null?` · 隱含波動覆蓋 ${q}%`:""}</span>
+<button type="button" class="dk-btn" data-dk="size">部位設定</button></div></header>
+<form class="dk-size" data-dk="sizeform" hidden><label>資金（元）<input name="cap" type="number" min="0" step="10000" inputmode="numeric" value="${cfg?cfg.cap:""}"></label>
+<label>可承受最大回撤 %<input name="dd" type="number" min="1" max="50" step="1" value="${cfg?cfg.dd:10}"></label>
+<label>保證金最多使用 %<input name="mu" type="number" min="5" max="100" step="5" value="${cfg?cfg.mu:50}"></label>
+<label>買方單筆最多虧 %<input name="loss" type="number" min="0.1" max="10" step="0.1" value="${cfg?cfg.loss:1}"></label>
+<label>期貨保證金比例 %<input name="rate" type="number" min="3" max="30" step="0.5" value="${cfg&&cfg.rate?cfg.rate:10}"></label>
+<button type="submit" class="dk-btn solid">儲存</button><span class="dk-note">手數＝min（資金×可承受回撤 ÷（規則回測最大回撤×5 噸），資金×保證金上限 ÷（每組保證金×同時持有組數，最多以 5 組計））；資金清空並儲存即取消設定。設定只存在這台裝置的瀏覽器。</span></form>`;
+
+  const stripH=M.strip.map(x=>`<div class="dk-day"><span class="b ${x.b||"na"}">${x.b==="red"?"紅":x.b==="green"?"綠":"–"}</span><span class="m${x.mk?" on":""}">${x.mk||"–"}</span><span class="d">${x.d}</span>${x.st?`<span class="s W">到期</span><span class="c W">${x.st.code}</span>`:`<span class="s"></span><span class="c">&nbsp;</span>`}</div>`).join("");
+  const eTxt=M.E?`±${dkN(M.E/2)}`:"—";
+  const hero=`<section class="dk-hero"><div class="dk-hl">
+<span class="dk-eb">今日結論｜日盤結算後</span><h1>${M.headline}</h1>
+<div class="dk-rows"><div><span class="k">賣方</span>${pill(s.st)}<span class="w">${s.reason}</span></div><div><span class="k">買方</span>${pill(b.st)}<span class="w">${b.reason}</span></div></div>
+<div class="dk-lg">${["in","no","na"].map(k=>`<span class="dk-st sm ${k}">${DK_ST[k]}</span>`).join("")}<span>狀態顏色</span></div>
+<div class="dk-lights"><span class="dk-light ${M.light}"><i></i>${lightTxt(M.light)}｜${M.lightWhy}</span><span class="dk-lchip">${M.turned?`今日轉向：${M.light==="red"?"由綠轉紅":"由紅轉綠"}`:M.streak?`未轉向 · 連續 ${M.streak} 日${lightTxt(M.light)}`:"日盤燈號"}</span></div>
+${M.weak?`<span class="dk-weak">PTA 回測：紅綠燈對隔日波動的預測力不明顯（t≈${(+M.tRed).toFixed(1)}），燈號只當作規則的條件，不單獨當作方向判斷。</span>`:""}
+<div class="dk-stripw"><span class="cap">近 10 個交易日燈號｜「賣」「買」＝當天模擬帳本有進場</span><div class="dk-strip">${stripH}</div>
+<div class="dk-slg"><span><i class="W">到期</i>期權到期日（月選，下方為標的合約）</span></div></div></div>
+<div class="dk-hr"><div><span class="k">PTA 主力 ${M.fut}（結算價）</span><b class="mono big">${dkN(F)}</b><span class="v">當日 ${dkS(M.ret,2)}%${M.ohlc&&M.ohlc[1]?`　高 ${dkN(M.ohlc[1])}／低 ${dkN(M.ohlc[2])}`:""}</span></div>
+<div><span class="k">預估下一交易日區間</span><b class="mono big">${eTxt}</b><span class="v">${M.E?`${dkN(F-M.E/2)} – ${dkN(F+M.E/2)}（全幅 ${dkN(M.E)} 元，${(M.E/F*100).toFixed(2)}%）`:"缺少 ATR"}</span></div>
+<div><span class="k">Gamma Flip</span><b class="mono mid">${M.flip?dkN(M.flip):"±8% 內無"}</b><span class="v">${M.flip?`距現價 ${dkPct(M.flip,F)}（${dkSN(M.flip-F)} 元）`:`總 GEX 為${M.gex<0?"負":"正"}`}</span></div>
+<div><span class="k">最近到期</span><b class="mono mid">${M.exp}</b><span class="v">${M.code} 期權，剩 ${M.n} 個交易日${M.und!==M.fut?`；標的 ${M.und} ${dkN(F1)}`:""}</span></div></div></section>`;
+
+  /* 賣方 */
+  const t0=s.tiers[0]||{},dPct=t=>t.D!=null?`±${(t.D/F1*100).toFixed(1)}%（±${dkN(t.D)} 元）`:"—";
+  const c2d=s.Kmax==null?"最近月份沒有可用報價":s.tiers.map(t=>`${t.name}需距現價 ${dPct(t)}${s.fit?(t.fit?"，有報價":"，無報價"):""}`).join(s.fit?"；":"、")+`；有報價的履約價最遠${s.fit?"到":"只到"} ${dkPct(s.Kmax,F1)}／${dkPct(s.Kmin,F1)}（${dkN(s.Kmax)}／${dkN(s.Kmin)}）`;
+  const thrT=t=>t.thr!=null&&t.thr>0?`近 5 日 ATR 降到現價的 ${t.thr.toFixed(1)}% 以下（約 ${dkN(t.thr/100*F)} 元${M.atrPct?`；現在 ${M.atrPct.toFixed(1)}%`:""}）`:"即使 ATR 再低，目前報價範圍也不夠";
+  const c2g=s.fit||s.room==null||!t0.D?"":`${t0.name}：${thrT(t0)}${M.n>1?`，或等到到期前 1 日，所需距離縮為 ±${(t0.D1/F1*100).toFixed(1)}%（±${dkN(t0.D1)} 元）${t0.D1>s.room?"，仍超出目前報價範圍":""}`:""}。`;
+  const sMet=(s.green?1:0)+(s.fit?1:0);
+  const ticket=(t,ex)=>{const Kc=t.Kc,Kp=t.Kp,cr=t.credit,ref=ex?t.F:F1,ps=t.perSet,net=t.net;
+    return `<div class="dk-grid">${fld("賣 Call",dkN(Kc),`${ex?"成交":"結算價"} ${dkF(t.pc)} 元／噸`)}${fld("賣 Put",dkN(Kp),`${ex?"成交":"結算價"} ${dkF(t.pp)} 元／噸`)}${fld("權利金合計",dkF(cr)+" 元／噸",dkN(cr*5)+" 元／組")}
+${ex?fld("結果",t.status==="closed"?dkS(t.pnl)+" 元／噸":"持有中",t.status==="closed"&&t.S?`到期結算 ${dkN(t.S)}`:"尚未到期"):fld("建議手數",t.lots!=null?t.lots+" 手":"—",t.lots!=null?(M.sell.skew&&M.sell.skew.hi?"已因偏斜高檔減半":"依部位設定"):"需先設定資金",t.lots==null)}
+${fld("每組保證金","約 "+dkN(ps)+" 元",`鄭商所公式，期貨保證金 ${(M.rate*100).toFixed(1).replace(/\.0$/,"")}%`)}${fld("權利金÷保證金",(cr*5/ps*100).toFixed(2)+"%",net<=0?"扣手續費後為負":`扣手續費後 ${(net*5/ps*100).toFixed(2)}%`)}
+${fld("損益兩平",`${dkN(Kp-cr)} – ${dkN(Kc+cr)}`,"到期落在區間內獲利")}${fld("距現價",`${(+t.k).toFixed(1)} 倍預估波幅`,`Call ${dkPct(Kc,ref)}／Put ${dkPct(Kp,ref)}`)}</div>
+${net<=0?`<span class="dk-warn">收 ${dkF(cr)} 元／噸，兩邊成本共 ${dkF(2*M.cost)} 元／噸：權利金低於成本${ex&&t.status==="closed"?`，到期後 ${dkS(t.pnl)} 元／噸`:"，不值得做"}。</span>`:""}`;};
+  const orders=s.tiers.map(t=>t.ok?`<div class="dk-order${t.rs.bad?" ex":""}"><div class="h"><b>${t.name}（${(+t.k).toFixed(1)} 倍）</b>${t.rs.bad?"":pill("in")}${rtag(t.rs)}${t.rs.bad?"<span>有單，但回測不支持，不列入結論</span>":""}</div>${ticket(t)}</div>`
+    :`<div class="dk-row"><b>${t.name}（${(+t.k).toFixed(1)} 倍）</b><span class="dk-ok n">無單</span>${rtag(t.rs)}<span>${!s.green?"紅燈不做":t.D==null?"缺少 ATR":`Call ≥ ${dkN(F1+t.D)}、Put ≤ ${dkN(F1-t.D)}，${t.fit?"報價不足":"皆無報價"}`}</span></div>`).join("");
+  const pv=s.prev,prevH=pv?`<div class="dk-order ex"><div class="h"><b>進場時的樣子</b><span>以模擬帳本上一筆賣方訊號為例：${pv.date.slice(5).replace("-","/")} 標準，${pv.code}，${pv.exp.slice(5).replace("-","/")} 到期，當時標的 ${dkN(pv.F)}</span></div>${ticket(pv,true)}</div>`:"";
+  const vr=s.vrp,sk=s.skew;
+  const sellBody=`<div class="dk-h3"><h3>建倉條件（必須全部符合）</h3>${cnt(sMet,2)}</div>
+<ol class="dk-conds">${cond(1,"燈號是綠燈",`${lightTxt(M.light)}${M.streak?`，連續 ${M.streak} 日`:""}；${M.lightWhy}`,M.flip?`站回合併 Flip ${dkN(M.flip)} 之上，距現價 ${dkPct(M.flip,F)}（${dkSN(M.flip-F)} 元）。`:"總 GEX 要轉正。",s.green)}
+${cond(2,"安全距離外有報價的履約價",c2d,c2g,s.fit)}</ol>
+<div class="dk-h3"><h3>風險提醒（不擋進場，影響手數或需自行判斷）</h3></div>
+<ol class="dk-conds">${cond("A","波動溢價為正（隱含波動高於實際波動）",vr?`目前 ${dkS(vr.v)} 個百分點：IV30 ${vr.iv.toFixed(1)}% ${vr.v<0?"低於":"高於"} RV20 ${vr.rv.toFixed(1)}%，賣方${vr.v<0?"沒有":"有"}溢價`:"資料不足","",!!vr&&vr.v>=0,"有利",vr?"不利":"—",vr?"bad":"n")}
+${cond("B","Put 偏斜不在近 60 日高檔",sk?`第 ${sk.pct} 百分位，${sk.hi?"高檔：賣方手數減半":"中性；進入高檔時賣方手數減半"}`:"資料累積中","",!!sk&&!sk.hi,"正常",sk?"高檔":"—",sk?"bad":"n")}
+${cond("C","PTA 期權是月選，持有期間較長",`${M.code} 還有 ${M.n} 個交易日到期；持有到期，留意保證金與到期行權轉成期貨部位`,"",M.n<=5,"短天期","留意","n")}</ol>
+<div class="dk-h3"><h3>今日交易單</h3></div>${orders}${prevH}
+<div class="dk-foot"><span>今日合約 ${M.code} 期權，${M.exp}到期，剩 ${M.n} 個交易日${M.und!==M.fut?`；標的 ${M.und} ${dkN(F1)}（主力為 ${M.fut}）`:""}</span><span class="mute">規則實績：${s.tiers.map(t=>`${t.name}：${t.rs.bt}；${t.rs.txt}`).join("。")}</span></div>`;
+  const sellGap=s.st==="in"?"":!s.green?"等燈號轉綠":!s.fit?"等 ATR 回落或接近到期":"有單的級別回測不支持";
+
+  /* 買方 */
+  const one=px=>cfg&&px?Math.max(0,Math.floor(cfg.cap*cfg.loss/100/(px*5))):null;
+  const bt1=r=>{const t=r.trig,L=one(t.px),cst=t.px+M.cost*(r.be==="both"?2:1);
+    return `<div class="dk-grid">${fld(r.be==="both"?"買 Call＋Put":"買 Call",dkN(t.K),`結算價 ${dkF(t.px)} 元／噸`)}${fld("建議手數",L!=null?L+" 手":"—",L==null?"需先設定資金":L===0?"一手就超過單筆虧損上限":"依部位設定",L==null)}${fld("最大虧損",dkN(cst*5)+" 元／手","權利金＋手續費")}${fld("損益兩平",r.be==="both"?`${dkN(t.K-cst)}／${dkN(t.K+cst)}`:dkN(t.K+cst),r.be==="both"?`到期在區間外獲利（±${(cst/F1*100).toFixed(1)}%）`:`距現價 ${dkPct(t.K+cst,F1)}`)}</div>`;};
+  const ruleH=(r,i)=>{const inner=`<ol class="dk-conds">${r.conds.map((x,j)=>cond(j+1,x.t,x.d,x.g,x.ok)).join("")}</ol><span class="dk-perf">規則實績：${r.rs.bt}；${r.rs.txt}</span>`;
+    const ttl=`規則${"一二三"[i]}：${r.title}`;
+    return r.rs.bad||(r.met===0&&!r.trig)?`<details class="dk-fold2"><summary><span class="pm" aria-hidden="true"></span><b>${ttl}</b>${cnt(r.met,r.conds.length)}${rtag(r.rs)}<span class="far">${r.rs.bad?`${r.trig?"今天條件成立，但":""}回測不支持，不列入今日結論；點開看條件與實績。`:"距離成立還遠，點開看條件。"}</span></summary><div>${inner}</div></details>`
+      :`<div class="dk-h3"><h3>${ttl}</h3>${cnt(r.met,r.conds.length)}${rtag(r.rs)}</div>${inner}`;};
+  const bOrders=b.rules.filter(r=>r.fire).map(r=>`<div class="dk-order"><div class="h"><b>${r.title.split(" → ")[1]}（${M.code}）</b>${pill("in")}</div>${bt1(r)}</div>`).join("");
+  const buyBody=`${b.rules.map(ruleH).join("")}<div class="dk-h3"><h3>今日交易單</h3></div>${bOrders||`<span class="dk-perf">沒有列入結論的訊號。成立時顯示：買哪個履約價、權利金、建議手數、最大虧損、損益兩平點。</span>`}`;
+  const card=(cls,title,sub,st,meta,body,open)=>`<details class="dk-card dk-side ${cls}"${open?" open":""}><summary><div class="tl"><h2>${title}</h2><span class="sub">${sub}</span></div><span class="dk-st lg ${st}">今天：${DK_ST[st]}</span><span class="meta">${meta}</span></summary><div class="bd">${body}</div></details>`;
+  const sides=`<section class="dk-two">${card("sell","賣方","賣出寬跨式（Call＋Put 各一手），持有到期",s.st,`${sMet}／2 符合${sellGap?"｜"+sellGap:""}`,sellBody,!nar||s.st==="in")}
+${card("buy","買方","三條規則各自獨立；回測不支持的規則不列入結論",b.st,b.rules.map((r,i)=>`規則${"一二三"[i]} ${r.met}／${r.conds.length}`).join("、")+" 符合",buyBody,!nar||b.st==="in")}</section>`;
+
+  /* 關鍵價位 */
+  const K=M.levels,S0=F,all=K.lv.slice().sort((x,y)=>y.v-x.v);
+  const lo=K.lo!=null?Math.min(K.lo,S0*0.97):S0*0.9,hi=K.hi!=null?Math.max(K.hi,S0*1.03):S0*1.1,X=v=>(v-lo)/(hi-lo)*100;
+  const inR=all.filter(l=>l.v>=lo&&l.v<=hi).sort((x,y)=>x.v-y.v),outLo=all.filter(l=>l.v<lo),outHi=all.filter(l=>l.v>hi);
+  const rowsEnd=[];const placed=inR.map(l=>{const x=X(l.v),w=15;let r=0;while(rowsEnd[r]!=null&&x-w/2<rowsEnd[r]+1)r++;rowsEnd[r]=x+w/2;return {...l,x,r};});
+  const nRow=Math.max(1,rowsEnd.length),lineH=`<div class="dk-axis" style="height:${96+nRow*58+26}px"><div class="bar"></div>
+${K.E?`<div class="bnd e" style="left:${X(S0-K.E/2)}%;width:${X(S0+K.E/2)-X(S0-K.E/2)}%"></div>`:""}${K.dayHi&&K.dayLo?`<div class="bnd d" style="left:${X(K.dayLo)}%;width:${X(K.dayHi)-X(K.dayLo)}%"></div>`:""}
+<div class="spot" style="left:${X(S0)}%"></div><div class="spotl${X(S0)>80?" r":""}" style="left:${X(S0)}%"><span>現價</span><b class="mono">${dkN(S0)}</b></div>
+${placed.map(l=>`<div class="tick ${l.cls}" style="left:${l.x}%;height:${22+l.r*58}px"></div><div class="lab ${l.cls}" style="left:${Math.min(93,Math.max(7,l.x))}%;top:${100+l.r*58}px"><b class="mono">${dkN(l.v)}</b><span>${l.label}${l.note?"・"+l.note:""}</span><i>${l.pct}｜${l.tag}</i></div>`).join("")}
+<div class="ends"><span>${dkN(lo)}（${dkPct(lo,S0)}）</span><span>${dkN(hi)}（${dkPct(hi,S0)}）</span></div></div>`;
+  const outT=l=>`${l.label} ${dkN(l.v)}（${l.pct}，${l.tag}${l.note?"，"+l.note:""}）`;
+  const tbl=[...all,{v:S0,label:`現價（主力 ${M.fut} 結算價）`,cls:"now",tag:"",pct:"",note:""}].sort((x,y)=>y.v-x.v).map(l=>`<tr class="${l.cls}"><td class="mono">${dkN(l.v)}</td><td>${l.label}${l.note?`<small>${l.note}</small>`:""}</td><td>${l.pct?`<b>${l.pct}</b><small>${l.tag}</small>`:""}</td></tr>`).join("");
+  const levels=`<section class="dk-card dk-levels"><div class="dk-hd"><h2>關鍵價位</h2><span>以現價為中心，由高到低排列；百分比＝距現價，現價上方以 Call、下方以 Put 標示價內外。${K.lo!=null?`${M.code} 有報價的履約價 ${dkN(K.lo)} – ${dkN(K.hi)}`:""}</span></div>
+<table class="dk-lvt"><tbody>${tbl}</tbody></table>
+<div class="dk-klg"><span>當日高低 ${K.dayLo?dkN(K.dayLo)+" – "+dkN(K.dayHi):"—"}；均線以${M.src}（換月調整後）計算；賣方履約價以最近月份標的 ${M.und} 計算</span></div></section>`;
+
+  /* 波動與風險＋持倉監控 */
+  const vc=M.volCfg,apx=d=>d<=22?"約 1 個月":d>=245?"約 1 年":"約 "+Math.round(d/21)+" 個月";
+  const volH=`<div class="dk-card dk-vol"><div class="dk-hd"><h2>波動與風險</h2><span>每項標示目前在比較期內的高檔、中間或低檔</span></div>
+<div class="dk-sliders"><div class="dk-sl a"><div class="hd"><span class="no">1</span><b>比較期（和過去多久比）</b><span>近 <b class="mono" data-dk="daysTxt">${vc.days}</b> 個交易日（<span data-dk="apxTxt">${apx(vc.days)}</span>）</span></div>
+<input data-dk="days" type="range" min="20" max="250" step="5" value="${vc.days}" aria-label="比較期（交易日）"><div class="sc"><span style="left:0">20 日</span><span style="left:17.4%">60</span><span style="left:43.5%">120</span><span style="left:69.6%">180</span><span style="right:0">250 日</span></div>
+<span class="tip">影響所有標 ① 的格子：百分位、區間、中位數、高中低檔。大字（今天的數值）不變。</span></div>
+<div class="dk-sl b"><div class="hd"><span class="no">2</span><b>實際波動的計算天數</b><span>近 <b class="mono" data-dk="rvTxt">${vc.rv}</b> 個交易日</span></div>
+<input data-dk="rv" type="range" min="5" max="120" step="5" value="${vc.rv}" aria-label="實際波動的計算天數"><div class="sc"><span style="left:0">5 日</span><span style="left:13%">20</span><span style="left:47.8%">60</span><span style="right:0">120 日</span></div>
+<span class="tip">只影響標 ② 的兩格：實際波動的大字會變，波動溢價跟著重算。隱含波動 IV30 不受影響。</span></div></div>
+<div class="dk-vlg"><span><i class="dk-tag hi">高檔</i>第 80 百分位以上</span><span><i class="dk-tag mid">中間</i>第 20 – 80</span><span><i class="dk-tag lo">低檔</i>第 20 百分位以下</span><span>格子標題旁的 ①、② 表示受哪一條橫桿影響</span></div>
+<div class="dk-vgrid" data-dk="volgrid">${dkVolGrid(M.vol,vc.days,vc.rv,F)}</div></div>`;
+  const posH=`<div class="dk-card dk-pos"><div class="dk-hd"><h2>持倉監控</h2><span>模擬帳本未平倉部位：離履約價多遠、還剩幾天</span></div>
+<div class="dk-tw"><table><thead><tr><th>部位</th><th>履約價距標的</th><th>成本 → 內含價值（元／噸）</th><th>剩餘</th></tr></thead><tbody>${M.pos.length?M.pos.map(p=>`<tr><td><b>${p.name}</b><small>${p.date} 進場｜${p.legs}</small></td><td>${p.dist}</td><td><span class="mono">${p.cost!=null?dkF(p.cost):"—"} → ${p.intr!=null?dkF(p.intr):"—"}</span><small>${p.buyS?(p.intr!=null&&p.cost?(p.intr>=p.cost?"內含價值已高於成本":"內含價值低於成本"):"付出權利金"):"收取權利金"}</small></td><td>${p.left} 日<small>${p.exp.slice(0,5)} 到期</small></td></tr>`).join(""):`<tr><td colspan="4" class="none">目前沒有未平倉部位（模擬帳本）。</td></tr>`}</tbody></table></div>
+<div class="dk-foot"><span><b>部位大小</b>：${cfg?`資金 ${dkN(cfg.cap)} 元、可承受回撤 ${cfg.dd}%、保證金最多用 ${cfg.mu}%、買方單筆最多虧 ${cfg.loss}%、期貨保證金比例 ${cfg.rate||10}%。`:"尚未設定資金，按右上角「部位設定」輸入後，每張交易單會直接顯示建議手數。"}</span>
+<span class="mute">單位：元／噸（1 手 5 噸）。內含價值以標的結算價計算，不含時間價值；到期才結算損益。持倉為模擬帳本，不是實際下單。</span></div></div>`;
+  return `${top}${hero}${sides}${levels}<section class="dk-two b">${volH}${posH}</section>`;
+}
+/* 綁定交易台上的互動：部位設定表單、兩條橫桿（只重畫波動格子，不重算整頁） */
+function deskWire(el,M,rerender){
+  const q=k=>el.querySelector(`[data-dk="${k}"]`),b=q("size"),f=q("sizeform");
+  if(b&&f){b.onclick=()=>{f.hidden=!f.hidden;};
+    f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),v={cap:+d.get("cap")||0,dd:+d.get("dd")||10,mu:+d.get("mu")||50,loss:+d.get("loss")||1,rate:+d.get("rate")||10};
+      if(v.cap>0)sizeSave(v);else{try{localStorage.removeItem(SIZE_KEY);}catch(x){}}rerender();};}
+  const sd=q("days"),sr=q("rv"),g=q("volgrid");if(!sd||!sr||!g)return;
+  const up=()=>{const d=+sd.value,n=+sr.value;q("daysTxt").textContent=d;q("rvTxt").textContent=n;q("apxTxt").textContent=d<=22?"約 1 個月":d>=245?"約 1 年":"約 "+Math.round(d/21)+" 個月";
+    g.innerHTML=dkVolGrid(M.vol,d,n,M.F);try{localStorage.setItem(DK_VOLKEY,JSON.stringify({days:d,rv:n}));}catch(x){}};
+  sd.oninput=up;sr.oninput=up;
+}
+
+
 /* ---------- history ---------- */
 let historyChart,history=[];
 function renderHistory(){
@@ -1062,12 +1483,13 @@ function applySnapshot(snap,origin){
   if(mode==="manual")return true;
   const keep=state.source==="auto"&&state.tradeDate===snap.tradeDate?state.included:{};
   state=buildState(snap,"auto");state.included=keep;
+  SNAPX={ohlc:snap.ohlc||null,rets:Array.isArray(snap.rets)?snap.rets:null,gen:snap.generatedAt||""};
   mode="auto";$("spot").value=Math.round(+snap.F);$("valDate").value=toLocalInput(state.val);
   const b=$("srcBadge");b.className="src";
   b.textContent=`每日自動更新｜資料日 ${snap.tradeDate.replace(/-/g,"/")}｜PTA 主力 ${snap.futContract||""} ${fmt(+snap.F,0)}${origin?"｜"+origin:""}`;
   $("msg").textContent="";render();return true;
 }
-function applyHistory(h){history=Array.isArray(h?.items)?h.items:[];renderHistory();}
+function applyHistory(h){history=Array.isArray(h?.items)?h.items:[];renderHistory();if(state.rows.length)renderDesk();}
 async function loadAuto(){
   let got=false;
   const timer=setTimeout(()=>{if(!got&&mode!=="manual")$("msg").textContent="每日資料暫時讀不到，先顯示範例資料。";},10000);
@@ -1087,6 +1509,8 @@ async function loadAuto(){
   }catch(e){/* 非 GitHub Pages 環境 */}
 }
 $("btnAuto").addEventListener("click",()=>{mode="auto";if(latestSnap){state.source="";applySnapshot(latestSnap,"");}else{$("msg").textContent="每日資料尚未載入。";}});
+{const st=document.createElement("style");st.textContent=DESK_CSS;document.head.appendChild(st);}
+for(const d of document.querySelectorAll("#research>details"))d.addEventListener("toggle",()=>{if(d.open)for(const ch of [profileChart,strikeChart,historyChart])if(ch)ch.resize();});
 function boot(){loadDemo();mode="demo";loadAuto();}
 if(window.Chart)boot();else window.addEventListener("load",boot);
 })();

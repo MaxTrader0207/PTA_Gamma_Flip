@@ -276,6 +276,32 @@ def summarize(rows, futs, S0, val):
 
 
 # ---------------- main ----------------
+def ret_series():
+    """主力合約的日報酬（%）：同一個合約今天收盤 ÷ 前一交易日收盤 − 1，換月不會產生跳空。
+    來源：回測每日資料（backtest/daily.json）＋每日快照（data/daily/*.json）。頁面用來計算不同天數的實際波動。"""
+    days = {}
+    try:
+        for r in json.load(open(os.path.join(DATA, "..", "backtest", "daily.json"), encoding="utf-8")):
+            days[r["date"]] = (r["main"], {k: (v[3] if v[3] and v[3] > 0 else v[4]) for k, v in r["fs"].items()})
+    except Exception:  # noqa: BLE001
+        pass
+    dd = os.path.join(DATA, "daily")
+    for f in sorted(os.listdir(dd)) if os.path.isdir(dd) else []:
+        try:
+            x = json.load(open(os.path.join(dd, f), encoding="utf-8"))
+            days[x["tradeDate"]] = (x["futContract"], {k: (v.get("close") or v.get("settle")) for k, v in (x.get("futs") or {}).items()})
+        except Exception:  # noqa: BLE001
+            continue
+    out, prev = {}, None
+    for d in sorted(days):
+        main, cl = days[d]
+        c, pc = cl.get(main), (prev or {}).get(main)
+        if c and pc and c > 0 and pc > 0:
+            out[d] = round((c / pc - 1) * 100, 3)
+        prev = cl
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14, help="往回抓幾個日曆天（首次建議 45）")
@@ -355,6 +381,12 @@ def main():
         print(d, main_code, "S0", S0, "flip", summ["naive"]["flip"], "rows", len(rows), "tr", tr)
 
     seq = sorted(items.values(), key=lambda x: x["date"])
+    rets = ret_series()
+    for it in seq:  # 補上歷史裡缺漏的日報酬（早期回補的日子沒有前一日收盤）
+        if it.get("ret") is None and rets.get(it["date"]) is not None:
+            it["ret"] = rets[it["date"]]
+        elif it.get("ret") is not None:
+            rets[it["date"]] = it["ret"]
     trs = []
     for it in seq:
         if "tr" in it:
@@ -383,6 +415,7 @@ def main():
     latest["health"] = {"rows": len(rr), "iv": round(sum(1 for r in rr if r[6]) / len(rr), 3) if rr else 0,
                         "atr": bool(latest.get("atr5")), "futs": len(latest.get("futs") or {})}
     latest["holidays"] = sorted(h for h in HOLIDAYS if h >= (today - timedelta(days=7)).isoformat())
+    latest["rets"] = [rets[d] for d in sorted(rets) if d <= latest["tradeDate"]][-371:]
     li = items[latest["tradeDate"]]
     latest["ohlc"] = [li.get(k) for k in ("open", "high", "low", "close")]
     json.dump(latest, open(os.path.join(DATA, "latest.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

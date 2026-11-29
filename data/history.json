@@ -4493,7 +4493,8 @@
 "skew": -0.0141,
 "atr5": 208.8,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": 0.452
 },
 {
 "date": "2026-10-29",
@@ -4524,7 +4525,8 @@
 "skew": -0.0197,
 "atr5": 210.4,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": -0.39
 },
 {
 "date": "2026-10-30",
@@ -4555,7 +4557,8 @@
 "skew": -0.0075,
 "atr5": 243.6,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": 0.572
 },
 {
 "date": "2026-11-02",
@@ -4586,7 +4589,8 @@
 "skew": -0.0118,
 "atr5": 266.4,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": -1.735
 },
 {
 "date": "2026-11-03",
@@ -4617,7 +4621,8 @@
 "skew": 0.0062,
 "atr5": 274.4,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": -1.126
 },
 {
 "date": "2026-11-04",
@@ -4648,7 +4653,8 @@
 "skew": 0.0155,
 "atr5": 260.8,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": -2.925
 },
 {
 "date": "2026-11-05",
@@ -4681,7 +4687,8 @@
 "expand": true,
 "maBreaks": [
 60
-]
+],
+"ret": -5.075
 },
 {
 "date": "2026-11-06",
@@ -4712,7 +4719,8 @@
 "skew": 0.0192,
 "atr5": 263.2,
 "expand": true,
-"maBreaks": []
+"maBreaks": [],
+"ret": 2.239
 },
 {
 "date": "2026-11-09",
@@ -4743,7 +4751,8 @@
 "skew": 0.0393,
 "atr5": 211.2,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": -1.144
 },
 {
 "date": "2026-11-10",
@@ -4774,7 +4783,8 @@
 "skew": 0.0692,
 "atr5": 196.8,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": -2.248
 },
 {
 "date": "2026-11-11",
@@ -4805,7 +4815,8 @@
 "skew": -0.0003,
 "atr5": 194.8,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": 1.725
 },
 {
 "date": "2026-11-12",
@@ -4836,7 +4847,8 @@
 "skew": -0.0002,
 "atr5": 143.6,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": 0.565
 },
 {
 "date": "2026-11-13",
@@ -4867,7 +4879,8 @@
 "skew": -0.0037,
 "atr5": 147.6,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": 1.521
 },
 {
 "date": "2026-11-16",
@@ -4898,7 +4911,8 @@
 "skew": -0.0036,
 "atr5": 152.4,
 "expand": false,
-"maBreaks": []
+"maBreaks": [],
+"ret": -1.172
 },
 {
 "date": "2026-11-17",

@@ -19,8 +19,8 @@ const server = http.createServer((req, res) => {
   let fail = 0;
   const L = JSON.parse(fs.readFileSync(path.join(ROOT, "data/latest.json"), "utf8"));
   const hasBT = !!L.btSignal;  // 回測尚未完成時，燈號與今日重點不會出現
-  const SEL_D = hasBT ? ["#btLight", ".expchips", "#summaryCard"] : [".expchips"];
-  const SEL_M = hasBT ? ["#btLight", ".expchips", "#summaryCard"] : [".expchips"];
+  const SEL_D = hasBT ? ["#desk .dk-hero", "#desk .dk-vgrid", "#btLight", ".expchips", "#paperBody"] : [".expchips"];
+  const SEL_M = hasBT ? ["#desk .dk-hero", "#desk .dk-vgrid", "#btLight", ".expchips", "#barSt"] : [".expchips"];
   const cases = [
     ["index.html", { width: 1300, height: 900 }, SEL_D],
     ["mobile.html", { width: 390, height: 844 }, SEL_M],
