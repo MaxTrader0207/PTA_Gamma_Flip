@@ -1155,7 +1155,7 @@ const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-lin
 .dk-vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dk-tile{padding:10px}.dk-tv{font-size:19px}
 .rs-hd{padding:14px 16px}.rs>details>summary{padding:12px 16px}.rs>details>summary b{flex:1 1 auto}.rs>details>summary .one{flex:1 1 100%;padding-left:26px}.rs-bd{padding:4px 12px 16px}
 }
-.dk-weak{font-size:12px;color:#FFD9A0}
+.dk-weak{font-size:12px;color:#FFD9A0}.dk-weak.n{color:#9FB3D1}.dk-slg .nx{padding:2px 8px;border-radius:999px;background:#1D2C45;color:#D5DEEC}.dk-slg .nx b{color:#D6E8FF}
 @media (max-width:720px){.dk-pos table{min-width:0}.dk-pos td:nth-child(2),.dk-pos th:nth-child(2){display:none}}
 .dk-pos td,.dk-pos th{text-align:left;white-space:normal}.dk .dk-lvt{min-width:0}.dk-lvt td{white-space:normal;text-align:left}.dk-lvt td:first-child{white-space:nowrap}.dk-lvt td:last-child{white-space:nowrap;text-align:right}.dk table small{white-space:normal}.dk-lvt td{text-align:left}.dk-lvt td:last-child{text-align:right}
 `;
@@ -1271,6 +1271,11 @@ function deskModel(c){
   known[isoD(N.exp)]=N.code;
   const strip=H.slice(-10).map(h=>{const d=dkDate(h.date);return {d:dkMD(d),b:btBucketOf(h),mk:marks[h.date]?[...marks[h.date]].join(""):"",st:dkSettle(d,known)};});
 
+  const eseen={},exps=[];
+  for(const x of rows){if(x.exp>val&&!eseen[x.code]){eseen[x.code]=1;exps.push({code:x.code,exp:x.exp});}}
+  exps.sort((a,b)=>a.exp-b.exp);
+  const nextExp=exps.slice(0,4).map(x=>({code:x.code,d:dkMD(x.exp),left:tradingDaysTo(val,x.exp)}));
+
   /* \u95dc\u9375\u50f9\u4f4d\uff08\u4ee5\u4e3b\u529b\u7d50\u7b97\u50f9\u70ba\u4e2d\u5fc3\uff1b\u8ce3\u65b9\u5c65\u7d04\u50f9\u4ee5\u6700\u8fd1\u6708\u4efd\u6a19\u7684\u8a08\u7b97\uff09 */
   const near=rows.filter(x=>x.exp>val&&x.und===N.und),mx=isC=>{let b=null;for(const x of near)if(x.isCall===isC&&x.oi>0&&(!b||x.oi>b.oi))b=x;return b?b.Kr:null;};
   const t0=tiers[0],lv=[];
@@ -1290,7 +1295,7 @@ function deskModel(c){
     return {name:`${buyS?e.tier:"\u8ce3\u65b9"+e.tier}\uff5c${e.code}`,date:e.date.slice(5).replace("-","/"),legs:[e.Kc?dkN(e.Kc)+" C":"",e.Kp?dkN(e.Kp)+" P":""].filter(Boolean).join("\uff0f"),
       cost:buyS?e.debit:e.credit,buyS,intr:val_,dist:[e.Kc?`Call ${dkPct(e.Kc,fu)}`:"",e.Kp?`Put ${dkPct(e.Kp,fu)}`:""].filter(Boolean).join("\uff0f"),left:tradingDaysTo(val,ex),exp:dkMD(ex)};});
 
-  return {plan,headline,sell,buy,light:bt.bucket,dayLight:bt.bucket,lightWhy,weak,tRed:m.t_red,streak,turned:prev&&prev!==bt.bucket,strip,
+  return {plan,headline,sell,buy,light:bt.bucket,dayLight:bt.bucket,lightWhy,weak,tRed:m.t_red,streak,turned:prev&&prev!==bt.bucket,strip,nextExp,
     F,F1,S0:F,E,n,ret:bt.ret,ohlc:oh,fut:c.fut||"",flip:bt.flip||null,gex:bt.gex,code:N.code,und:N.und,exp:dkMD(N.exp),tradeDate,dataDay:dkMD(dkDate(tradeDate)),nextDay:dkMD(dkNextTD(tradeDate)),
     health:c.health||null,levels,pos,cfg,rate,cost,atr,atrPct:atr&&F?atr/F*100:null,vol:dkVolData(H,c.rets,m),volCfg:dkVolCfg(),last,H,paper,B,gen:c.gen||"",rowsN:rows.length,src};
 }
@@ -1330,7 +1335,8 @@ function deskHtml(M,opt){
 <label>\u671f\u8ca8\u4fdd\u8b49\u91d1\u6bd4\u4f8b %<input name="rate" type="number" min="3" max="30" step="0.5" value="${cfg&&cfg.rate?cfg.rate:10}"></label>
 <button type="submit" class="dk-btn solid">\u5132\u5b58</button><span class="dk-note">\u624b\u6578\uff1dmin\uff08\u8cc7\u91d1\u00d7\u53ef\u627f\u53d7\u56de\u64a4 \u00f7\uff08\u898f\u5247\u56de\u6e2c\u6700\u5927\u56de\u64a4\u00d75 \u5678\uff09\uff0c\u8cc7\u91d1\u00d7\u4fdd\u8b49\u91d1\u4e0a\u9650 \u00f7\uff08\u6bcf\u7d44\u4fdd\u8b49\u91d1\u00d7\u540c\u6642\u6301\u6709\u7d44\u6578\uff0c\u6700\u591a\u4ee5 5 \u7d44\u8a08\uff09\uff09\uff1b\u8cc7\u91d1\u6e05\u7a7a\u4e26\u5132\u5b58\u5373\u53d6\u6d88\u8a2d\u5b9a\u3002\u8a2d\u5b9a\u53ea\u5b58\u5728\u9019\u53f0\u88dd\u7f6e\u7684\u700f\u89bd\u5668\u3002</span></form>`;
 
-  const stripH=M.strip.map(x=>`<div class="dk-day"><span class="b ${x.b||"na"}">${x.b==="red"?"\u7d05":x.b==="green"?"\u7da0":"\u2013"}</span><span class="m${x.mk?" on":""}">${x.mk||"\u2013"}</span><span class="d">${x.d}</span>${x.st?`<span class="s W">\u5230\u671f</span><span class="c W">${x.st.code}</span>`:`<span class="s"></span><span class="c">&nbsp;</span>`}</div>`).join("");
+  const hasSt=M.strip.some(x=>x.st);
+  const stripH=M.strip.map(x=>`<div class="dk-day"><span class="b ${x.b||"na"}">${x.b==="red"?"\u7d05":x.b==="green"?"\u7da0":"\u2013"}</span><span class="m${x.mk?" on":""}">${x.mk||"\u2013"}</span><span class="d">${x.d}</span>${!hasSt?"":x.st?`<span class="s W">\u5230\u671f</span><span class="c W">${x.st.code}</span>`:`<span class="s"></span><span class="c">&nbsp;</span>`}</div>`).join("");
   const eTxt=M.E?`\u00b1${dkN(M.E/2)}`:"\u2014";
   const hero=`<section class="dk-hero"><div class="dk-hl">
 <span class="dk-eb">\u4eca\u65e5\u7d50\u8ad6\uff5c\u65e5\u76e4\u7d50\u7b97\u5f8c</span><h1>${M.headline}</h1>
@@ -1339,7 +1345,8 @@ function deskHtml(M,opt){
 <div class="dk-lights"><span class="dk-light ${M.light}"><i></i>${lightTxt(M.light)}\uff5c${M.lightWhy}</span><span class="dk-lchip">${M.turned?`\u4eca\u65e5\u8f49\u5411\uff1a${M.light==="red"?"\u7531\u7da0\u8f49\u7d05":"\u7531\u7d05\u8f49\u7da0"}`:M.streak?`\u672a\u8f49\u5411 \u00b7 \u9023\u7e8c ${M.streak} \u65e5${lightTxt(M.light)}`:"\u65e5\u76e4\u71c8\u865f"}</span></div>
 ${M.weak?`<span class="dk-weak">PTA \u56de\u6e2c\uff1a\u7d05\u7da0\u71c8\u5c0d\u9694\u65e5\u6ce2\u52d5\u7684\u9810\u6e2c\u529b\u4e0d\u660e\u986f\uff08t\u2248${(+M.tRed).toFixed(1)}\uff09\uff0c\u71c8\u865f\u53ea\u7576\u4f5c\u898f\u5247\u7684\u689d\u4ef6\uff0c\u4e0d\u55ae\u7368\u7576\u4f5c\u65b9\u5411\u5224\u65b7\u3002</span>`:""}
 <div class="dk-stripw"><span class="cap">\u8fd1 10 \u500b\u4ea4\u6613\u65e5\u71c8\u865f\uff5c\u300c\u8ce3\u300d\u300c\u8cb7\u300d\uff1d\u7576\u5929\u6a21\u64ec\u5e33\u672c\u6709\u9032\u5834</span><div class="dk-strip">${stripH}</div>
-<div class="dk-slg"><span><i class="W">\u5230\u671f</i>\u671f\u6b0a\u5230\u671f\u65e5\uff08\u6708\u9078\uff0c\u4e0b\u65b9\u70ba\u6a19\u7684\u5408\u7d04\uff09</span></div></div></div>
+<div class="dk-slg"><span><i class="W">\u5230\u671f</i>${hasSt?"\u671f\u6b0a\u5230\u671f\u65e5\uff08\u4e0b\u65b9\u70ba\u671f\u6b0a\u5408\u7d04\uff09\uff1b":"\u8fd1 10 \u500b\u4ea4\u6613\u65e5\u5167\u6c92\u6709\u671f\u6b0a\u5230\u671f\u3002"}\u63a5\u4e0b\u4f86\u7684\u5230\u671f\u65e5\uff1a</span>${M.nextExp.map(x=>`<span class="nx"><b>${x.code}</b> ${x.d}\uff0c\u5269 ${x.left} \u500b\u4ea4\u6613\u65e5</span>`).join("")}</div>
+<span class="dk-weak n">PTA \u671f\u6b0a\u53ea\u6709\u6309\u6708\u5230\u671f\u7684\u5408\u7d04\uff0c\u6c92\u6709\u53f0\u6307\u671f\u90a3\u7a2e\u9031\u4e09\u3001\u9031\u4e94\u7d50\u7b97\u7684\u9031\u9078\uff0c\u6240\u4ee5\u9019\u88e1\u6a19\u7684\u662f\u5404\u6708\u4efd\u5408\u7d04\u7684\u5230\u671f\u65e5\u3002</span></div></div>
 <div class="dk-hr"><div><span class="k">PTA \u4e3b\u529b ${M.fut}\uff08\u7d50\u7b97\u50f9\uff09</span><b class="mono big">${dkN(F)}</b><span class="v">\u7576\u65e5 ${dkS(M.ret,2)}%${M.ohlc&&M.ohlc[1]?`\u3000\u9ad8 ${dkN(M.ohlc[1])}\uff0f\u4f4e ${dkN(M.ohlc[2])}`:""}</span></div>
 <div><span class="k">\u9810\u4f30\u4e0b\u4e00\u4ea4\u6613\u65e5\u5340\u9593</span><b class="mono big">${eTxt}</b><span class="v">${M.E?`${dkN(F-M.E/2)} \u2013 ${dkN(F+M.E/2)}\uff08\u5168\u5e45 ${dkN(M.E)} \u5143\uff0c${(M.E/F*100).toFixed(2)}%\uff09`:"\u7f3a\u5c11 ATR"}</span></div>
 <div><span class="k">Gamma Flip</span><b class="mono mid">${M.flip?dkN(M.flip):"\u00b18% \u5167\u7121"}</b><span class="v">${M.flip?`\u8ddd\u73fe\u50f9 ${dkPct(M.flip,F)}\uff08${dkSN(M.flip-F)} \u5143\uff09`:`\u7e3d GEX \u70ba${M.gex<0?"\u8ca0":"\u6b63"}`}</span></div>

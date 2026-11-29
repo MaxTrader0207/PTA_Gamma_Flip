@@ -1141,7 +1141,7 @@ const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-lin
 .dk-vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dk-tile{padding:10px}.dk-tv{font-size:19px}
 .rs-hd{padding:14px 16px}.rs>details>summary{padding:12px 16px}.rs>details>summary b{flex:1 1 auto}.rs>details>summary .one{flex:1 1 100%;padding-left:26px}.rs-bd{padding:4px 12px 16px}
 }
-.dk-weak{font-size:12px;color:#FFD9A0}
+.dk-weak{font-size:12px;color:#FFD9A0}.dk-weak.n{color:#9FB3D1}.dk-slg .nx{padding:2px 8px;border-radius:999px;background:#1D2C45;color:#D5DEEC}.dk-slg .nx b{color:#D6E8FF}
 @media (max-width:720px){.dk-pos table{min-width:0}.dk-pos td:nth-child(2),.dk-pos th:nth-child(2){display:none}}
 .dk-pos td,.dk-pos th{text-align:left;white-space:normal}.dk .dk-lvt{min-width:0}.dk-lvt td{white-space:normal;text-align:left}.dk-lvt td:first-child{white-space:nowrap}.dk-lvt td:last-child{white-space:nowrap;text-align:right}.dk table small{white-space:normal}.dk-lvt td{text-align:left}.dk-lvt td:last-child{text-align:right}
 `;
@@ -1257,6 +1257,11 @@ function deskModel(c){
   known[isoD(N.exp)]=N.code;
   const strip=H.slice(-10).map(h=>{const d=dkDate(h.date);return {d:dkMD(d),b:btBucketOf(h),mk:marks[h.date]?[...marks[h.date]].join(""):"",st:dkSettle(d,known)};});
 
+  const eseen={},exps=[];
+  for(const x of rows){if(x.exp>val&&!eseen[x.code]){eseen[x.code]=1;exps.push({code:x.code,exp:x.exp});}}
+  exps.sort((a,b)=>a.exp-b.exp);
+  const nextExp=exps.slice(0,4).map(x=>({code:x.code,d:dkMD(x.exp),left:tradingDaysTo(val,x.exp)}));
+
   /* 關鍵價位（以主力結算價為中心；賣方履約價以最近月份標的計算） */
   const near=rows.filter(x=>x.exp>val&&x.und===N.und),mx=isC=>{let b=null;for(const x of near)if(x.isCall===isC&&x.oi>0&&(!b||x.oi>b.oi))b=x;return b?b.Kr:null;};
   const t0=tiers[0],lv=[];
@@ -1276,7 +1281,7 @@ function deskModel(c){
     return {name:`${buyS?e.tier:"賣方"+e.tier}｜${e.code}`,date:e.date.slice(5).replace("-","/"),legs:[e.Kc?dkN(e.Kc)+" C":"",e.Kp?dkN(e.Kp)+" P":""].filter(Boolean).join("／"),
       cost:buyS?e.debit:e.credit,buyS,intr:val_,dist:[e.Kc?`Call ${dkPct(e.Kc,fu)}`:"",e.Kp?`Put ${dkPct(e.Kp,fu)}`:""].filter(Boolean).join("／"),left:tradingDaysTo(val,ex),exp:dkMD(ex)};});
 
-  return {plan,headline,sell,buy,light:bt.bucket,dayLight:bt.bucket,lightWhy,weak,tRed:m.t_red,streak,turned:prev&&prev!==bt.bucket,strip,
+  return {plan,headline,sell,buy,light:bt.bucket,dayLight:bt.bucket,lightWhy,weak,tRed:m.t_red,streak,turned:prev&&prev!==bt.bucket,strip,nextExp,
     F,F1,S0:F,E,n,ret:bt.ret,ohlc:oh,fut:c.fut||"",flip:bt.flip||null,gex:bt.gex,code:N.code,und:N.und,exp:dkMD(N.exp),tradeDate,dataDay:dkMD(dkDate(tradeDate)),nextDay:dkMD(dkNextTD(tradeDate)),
     health:c.health||null,levels,pos,cfg,rate,cost,atr,atrPct:atr&&F?atr/F*100:null,vol:dkVolData(H,c.rets,m),volCfg:dkVolCfg(),last,H,paper,B,gen:c.gen||"",rowsN:rows.length,src};
 }
@@ -1316,7 +1321,8 @@ function deskHtml(M,opt){
 <label>期貨保證金比例 %<input name="rate" type="number" min="3" max="30" step="0.5" value="${cfg&&cfg.rate?cfg.rate:10}"></label>
 <button type="submit" class="dk-btn solid">儲存</button><span class="dk-note">手數＝min（資金×可承受回撤 ÷（規則回測最大回撤×5 噸），資金×保證金上限 ÷（每組保證金×同時持有組數，最多以 5 組計））；資金清空並儲存即取消設定。設定只存在這台裝置的瀏覽器。</span></form>`;
 
-  const stripH=M.strip.map(x=>`<div class="dk-day"><span class="b ${x.b||"na"}">${x.b==="red"?"紅":x.b==="green"?"綠":"–"}</span><span class="m${x.mk?" on":""}">${x.mk||"–"}</span><span class="d">${x.d}</span>${x.st?`<span class="s W">到期</span><span class="c W">${x.st.code}</span>`:`<span class="s"></span><span class="c">&nbsp;</span>`}</div>`).join("");
+  const hasSt=M.strip.some(x=>x.st);
+  const stripH=M.strip.map(x=>`<div class="dk-day"><span class="b ${x.b||"na"}">${x.b==="red"?"紅":x.b==="green"?"綠":"–"}</span><span class="m${x.mk?" on":""}">${x.mk||"–"}</span><span class="d">${x.d}</span>${!hasSt?"":x.st?`<span class="s W">到期</span><span class="c W">${x.st.code}</span>`:`<span class="s"></span><span class="c">&nbsp;</span>`}</div>`).join("");
   const eTxt=M.E?`±${dkN(M.E/2)}`:"—";
   const hero=`<section class="dk-hero"><div class="dk-hl">
 <span class="dk-eb">今日結論｜日盤結算後</span><h1>${M.headline}</h1>
@@ -1325,7 +1331,8 @@ function deskHtml(M,opt){
 <div class="dk-lights"><span class="dk-light ${M.light}"><i></i>${lightTxt(M.light)}｜${M.lightWhy}</span><span class="dk-lchip">${M.turned?`今日轉向：${M.light==="red"?"由綠轉紅":"由紅轉綠"}`:M.streak?`未轉向 · 連續 ${M.streak} 日${lightTxt(M.light)}`:"日盤燈號"}</span></div>
 ${M.weak?`<span class="dk-weak">PTA 回測：紅綠燈對隔日波動的預測力不明顯（t≈${(+M.tRed).toFixed(1)}），燈號只當作規則的條件，不單獨當作方向判斷。</span>`:""}
 <div class="dk-stripw"><span class="cap">近 10 個交易日燈號｜「賣」「買」＝當天模擬帳本有進場</span><div class="dk-strip">${stripH}</div>
-<div class="dk-slg"><span><i class="W">到期</i>期權到期日（月選，下方為標的合約）</span></div></div></div>
+<div class="dk-slg"><span><i class="W">到期</i>${hasSt?"期權到期日（下方為期權合約）；":"近 10 個交易日內沒有期權到期。"}接下來的到期日：</span>${M.nextExp.map(x=>`<span class="nx"><b>${x.code}</b> ${x.d}，剩 ${x.left} 個交易日</span>`).join("")}</div>
+<span class="dk-weak n">PTA 期權只有按月到期的合約，沒有台指期那種週三、週五結算的週選，所以這裡標的是各月份合約的到期日。</span></div></div>
 <div class="dk-hr"><div><span class="k">PTA 主力 ${M.fut}（結算價）</span><b class="mono big">${dkN(F)}</b><span class="v">當日 ${dkS(M.ret,2)}%${M.ohlc&&M.ohlc[1]?`　高 ${dkN(M.ohlc[1])}／低 ${dkN(M.ohlc[2])}`:""}</span></div>
 <div><span class="k">預估下一交易日區間</span><b class="mono big">${eTxt}</b><span class="v">${M.E?`${dkN(F-M.E/2)} – ${dkN(F+M.E/2)}（全幅 ${dkN(M.E)} 元，${(M.E/F*100).toFixed(2)}%）`:"缺少 ATR"}</span></div>
 <div><span class="k">Gamma Flip</span><b class="mono mid">${M.flip?dkN(M.flip):"±8% 內無"}</b><span class="v">${M.flip?`距現價 ${dkPct(M.flip,F)}（${dkSN(M.flip-F)} 元）`:`總 GEX 為${M.gex<0?"負":"正"}`}</span></div>
