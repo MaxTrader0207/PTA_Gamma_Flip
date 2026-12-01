@@ -431,7 +431,7 @@ function renderHistory(){
       plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>`${it.dataset.label}：${fmt(it.parsed.y,0)}`}}},
       scales:{x:{ticks:{color:css("--muted"),maxTicksLimit:5,maxRotation:0},grid:{display:false}},y:{ticks:{color:css("--muted"),maxTicksLimit:6,callback:v=>fmt(v,0)},grid:{color:css("--line")}}}}});
   const pos=items.filter((it,i)=>flips[i]!=null&&it.F>=flips[i]).length,tot=flips.filter(v=>v!=null).length;
-  $("histNote").textContent=`藍線為主力期貨、紫色虛線為合併 Flip。近 ${tot} 日有 ${pos} 天收在 Flip 之上（綠點），其餘為負 Gamma 日（紅點）。`+" "+btTrackText(history.slice(-120));
+  $("histNote").innerHTML=histNoteHtml(history.slice(-120),tot,pos,items[items.length-1],flips[flips.length-1]);
 }
 
 /* ---------- export ---------- */

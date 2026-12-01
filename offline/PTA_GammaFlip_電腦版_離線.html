@@ -843,6 +843,18 @@ function btTrackText(items){
   const f=x=>x.n?(x.tr/x.n).toFixed(2)+"%":"\u2014";
   return `\u71c8\u865f\u5be6\u7e3e\uff08\u8fd1 ${o.red.n+o.green.n} \u65e5\uff0c\u540c\u4e00\u4e3b\u529b\u5408\u7d04\uff09\uff1a\u7d05\u71c8 ${o.red.n} \u5929\uff0c\u9694\u65e5\u5e73\u5747\u771f\u5be6\u6ce2\u5e45 ${f(o.red)}\uff1b\u7da0\u71c8 ${o.green.n} \u5929\uff0c${f(o.green)}\u3002`;
 }
+/* \u6b77\u53f2\u8d70\u52e2\u5716\u4e0b\u65b9\u7684\u91cd\u9ede\u689d\u5217\uff08\u5716\u4f8b\u3001\u8fd1 N \u65e5\u3001\u6700\u65b0\u3001\u71c8\u865f\u5be6\u7e3e\uff09 */
+function histNoteHtml(items,tot,pos,last,flip,extra){
+  const o={red:{n:0,tr:0},green:{n:0,tr:0}};
+  for(let i=0;i<items.length-1;i++){const a=items[i],b=items[i+1],k=btBucketOf(a);
+    if(!k||a.main!==b.main||!(a.close>0&&b.high>0&&b.low>0))continue;
+    o[k].n++;o[k].tr+=Math.max(b.high-b.low,Math.abs(b.high-a.close),Math.abs(b.low-a.close))/a.close*100;}
+  const f=x=>x.n?(x.tr/x.n).toFixed(2)+"%":"\u2014",n=o.red.n+o.green.n,N=x=>x==null?"\u2014":Math.round(x).toLocaleString("en-US");
+  return `<ul class="hn"><li><b>\u5716\u4f8b</b><ul class="hn-lg"><li><i class="ln a"></i>\u85cd\u7dda\uff1a\u4e3b\u529b\u671f\u8ca8\u7d50\u7b97\u50f9</li><li><i class="ln f"></i>\u7d2b\u8272\u865b\u7dda\uff1a\u5408\u4f75 Flip</li><li><i class="dt p"></i>\u7da0\u9ede\uff1a\u6b63 Gamma \u65e5\uff08\u6536\u5728 Flip \u4e4b\u4e0a\uff09</li><li><i class="dt n"></i>\u7d05\u9ede\uff1a\u8ca0 Gamma \u65e5\uff08\u6536\u5728 Flip \u4e4b\u4e0b\uff09</li>${(extra||[]).map(e=>`<li><i class="ln t" style="border-top-color:var(${e[0]})"></i>\u7d30\u7dda\uff1a${e[1]}</li>`).join("")}</ul></li>
+<li><b>\u8fd1 ${tot} \u65e5</b><span>\u6b63 Gamma ${pos} \u5929\u3001\u8ca0 Gamma ${tot-pos} \u5929</span></li>
+${last?`<li><b>\u6700\u65b0 ${last.date.slice(5).replace("-","/")}</b><span>\u7d50\u7b97\u50f9 ${N(last.F)}\uff1b\u5408\u4f75 Flip ${flip==null?"\u5340\u9593\u5167\u7121":N(flip)}</span></li>`:""}
+${n?`<li><b>\u71c8\u865f\u5be6\u7e3e</b><span>\u8fd1 ${n} \u65e5\uff08\u540c\u4e00\u4e3b\u529b\u5408\u7d04\uff09\uff0c\u770b\u71c8\u865f\u9694\u65e5\u7684\u5be6\u969b\u6ce2\u52d5</span><table class="hn-t"><thead><tr><th>\u71c8\u865f</th><th>\u5929\u6578</th><th>\u9694\u65e5\u5e73\u5747\u771f\u5be6\u6ce2\u5e45</th></tr></thead><tbody><tr><td>\u7d05\u71c8</td><td>${o.red.n}</td><td>${f(o.red)}</td></tr><tr><td>\u7da0\u71c8</td><td>${o.green.n}</td><td>${f(o.green)}</td></tr></tbody></table></li>`:""}</ul>`;
+}
 function expectedTradeDate(nowMs){
   const t=new Date((nowMs||Date.now())+8*36e5);
   let d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()));
@@ -995,7 +1007,14 @@ function groupAdvice(g,{gg,w,expInfo},{S,r,grid,incRows,byExp,gAll,fAll,wAll,sd,
   return {regime,label,tagCls,verdict,levels,plan,fPost,gPost,next,sT,share,turnsNeg,turnsPos,expList};
 }
 
-const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-line:#D9DFE7;--d-line2:#E4E9F0;--d-soft:#F4F6F9;--d-chip:#E9EDF2;--d-chipink:#33415A;
+const DESK_CSS=`.hn{list-style:none;margin:8px 0 0;padding:0;font-size:13px;line-height:1.6;color:var(--d-ink,inherit)}
+.hn li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:2px 10px;padding:7px 0}.hn li+li{border-top:1px solid var(--d-line2,#E4E9F0)}
+.hn li>b{font-weight:700}.hn li>span,.hn li>table,.hn li>ul{grid-column:2;min-width:0}
+.hn .hn-lg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;color:var(--d-mut,#51607A)}.hn .hn-lg li{display:flex;align-items:center;gap:8px;padding:0;border:0}
+.hn-lg i{flex:0 0 22px;height:0}.hn-lg i.ln{border-top:3px solid var(--accent)}.hn-lg i.ln.f{border-top:3px dashed var(--flip)}.hn-lg i.ln.t{border-top-width:1.5px}.hn-lg i.dt{flex:0 0 10px;height:10px;border-radius:50%;margin:0 6px;background:var(--pos)}.hn-lg i.dt.n{background:var(--neg)}.hn li>span{color:var(--d-mut,#51607A)}
+.hn .hn-t{width:100%;max-width:420px;min-width:0;border-collapse:collapse;font-size:12px;margin:2px 0}.hn .hn-t th,.hn .hn-t td{padding:4px 6px;text-align:right;white-space:normal;font-family:inherit;border-bottom:1px solid var(--d-line2,#E4E9F0)}.hn .hn-t th{font-weight:500;color:var(--d-mut,#51607A)}.hn .hn-t th:first-child,.hn .hn-t td:first-child{text-align:left;padding-left:0;font-weight:700}
+@media (max-width:480px){.hn li{grid-template-columns:1fr}.hn li>span,.hn li>table,.hn li>ul{grid-column:1}}
+.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-line:#D9DFE7;--d-line2:#E4E9F0;--d-soft:#F4F6F9;--d-chip:#E9EDF2;--d-chipink:#33415A;
 --d-navy:#12305C;--d-navybg:#E5ECF7;--d-okbg:#E3F3EA;--d-okfg:#0A5A39;--d-okline:#A9D9BF;--d-badbg:#FBE9E7;--d-badfg:#8C1D18;--d-teal:#0F766E;--d-tealbg:#DDF3EF;--d-dash:#9AA8BD;--d-bar:#E4E9F0;--d-est:#B9CBE8;
 --t-iv:#ECE6FA;--t-ivf:#47288C;--t-rv:#DCEEFB;--t-rvf:#0B4A73;--t-atr:#FCEFC7;--t-atrf:#6E4300;--t-e:#D8F1EF;--t-ef:#0B5550;--t-sk:#FADFEB;--t-skf:#832052;--d-coi:#7A4100;--d-flip:#B3261E}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dk,:root:not([data-theme="light"]) .rs{--d-card:#161D27;--d-ink:#E6EBF2;--d-mut:#9AA8BD;--d-line:#2A3443;--d-line2:#253041;--d-soft:#1C2532;--d-chip:#243042;--d-chipink:#C6D0DE;
@@ -1465,7 +1484,7 @@ function renderHistory(){
     {label:"\u5408\u4f75 Flip",data:flipAll,borderColor:css("--flip"),borderWidth:2,borderDash:[5,4],pointRadius:0,spanGaps:true},
     {label:"\u8fd1\u6708\u671f\u6b0a Flip",data:pick("flipN1"),borderColor:css("--wed"),borderWidth:1.2,pointRadius:0,spanGaps:true},
     {label:"\u6b21\u6708\u671f\u6b0a Flip",data:pick("flipN2"),borderColor:css("--fri"),borderWidth:1.2,pointRadius:0,spanGaps:true},
-    {label:"\u6708\u9078 Flip",data:pick("flipM"),borderColor:css("--mon"),borderWidth:1.2,pointRadius:0,spanGaps:true}];
+    {label:"\u9060\u6708\u671f\u6b0a Flip",data:pick("flipM"),borderColor:css("--mon"),borderWidth:1.2,pointRadius:0,spanGaps:true}];
   if(historyChart)historyChart.destroy();
   historyChart=new Chart($("historyChart"),{type:"line",data:{labels,datasets:ds},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
@@ -1475,7 +1494,7 @@ function renderHistory(){
               y:{ticks:{color:css("--muted"),callback:v=>fmt(v,0)},grid:{color:css("--line")}}}}});
   const last=items.at(-1),lf=last[`${mode}_flip`];
   const posDays=regime.filter(r=>r===true).length,tot=regime.filter(r=>r!==null).length;
-  note.textContent=`\u8fd1 ${tot} \u500b\u4ea4\u6613\u65e5\u4e2d\uff0c${posDays} \u5929\u6536\u5728\u5408\u4f75 Flip \u4e4b\u4e0a\uff08\u6b63 Gamma\uff09\u3002\u6700\u65b0 ${last.date}\uff1a\u7d50\u7b97\u50f9 ${fmt(last.F,0)}\uff0cFlip ${lf==null?"\u5340\u9593\u5167\u7121":fmt(lf,0)}\u3002\u9ede\u7684\u984f\u8272\uff1a\u7da0\uff1d\u6b63 Gamma \u65e5\uff0c\u7d05\uff1d\u8ca0 Gamma \u65e5\u3002`+" "+btTrackText(items);
+  note.innerHTML=histNoteHtml(items,tot,posDays,last,lf,[["--wed","\u8fd1\u6708\u671f\u6b0a Flip"],["--fri","\u6b21\u6708\u671f\u6b0a Flip"],["--mon","\u9060\u6708\u671f\u6b0a Flip"]].filter((e,i)=>ds[i+2].data.some(v=>v!=null)));
 }
 
 /* ---------- wiring ---------- */

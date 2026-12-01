@@ -514,6 +514,18 @@ function btTrackText(items){
   const f=x=>x.n?(x.tr/x.n).toFixed(2)+"%":"—";
   return `燈號實績（近 ${o.red.n+o.green.n} 日，同一主力合約）：紅燈 ${o.red.n} 天，隔日平均真實波幅 ${f(o.red)}；綠燈 ${o.green.n} 天，${f(o.green)}。`;
 }
+/* 歷史走勢圖下方的重點條列（圖例、近 N 日、最新、燈號實績） */
+function histNoteHtml(items,tot,pos,last,flip,extra){
+  const o={red:{n:0,tr:0},green:{n:0,tr:0}};
+  for(let i=0;i<items.length-1;i++){const a=items[i],b=items[i+1],k=btBucketOf(a);
+    if(!k||a.main!==b.main||!(a.close>0&&b.high>0&&b.low>0))continue;
+    o[k].n++;o[k].tr+=Math.max(b.high-b.low,Math.abs(b.high-a.close),Math.abs(b.low-a.close))/a.close*100;}
+  const f=x=>x.n?(x.tr/x.n).toFixed(2)+"%":"—",n=o.red.n+o.green.n,N=x=>x==null?"—":Math.round(x).toLocaleString("en-US");
+  return `<ul class="hn"><li><b>圖例</b><ul class="hn-lg"><li><i class="ln a"></i>藍線：主力期貨結算價</li><li><i class="ln f"></i>紫色虛線：合併 Flip</li><li><i class="dt p"></i>綠點：正 Gamma 日（收在 Flip 之上）</li><li><i class="dt n"></i>紅點：負 Gamma 日（收在 Flip 之下）</li>${(extra||[]).map(e=>`<li><i class="ln t" style="border-top-color:var(${e[0]})"></i>細線：${e[1]}</li>`).join("")}</ul></li>
+<li><b>近 ${tot} 日</b><span>正 Gamma ${pos} 天、負 Gamma ${tot-pos} 天</span></li>
+${last?`<li><b>最新 ${last.date.slice(5).replace("-","/")}</b><span>結算價 ${N(last.F)}；合併 Flip ${flip==null?"區間內無":N(flip)}</span></li>`:""}
+${n?`<li><b>燈號實績</b><span>近 ${n} 日（同一主力合約），看燈號隔日的實際波動</span><table class="hn-t"><thead><tr><th>燈號</th><th>天數</th><th>隔日平均真實波幅</th></tr></thead><tbody><tr><td>紅燈</td><td>${o.red.n}</td><td>${f(o.red)}</td></tr><tr><td>綠燈</td><td>${o.green.n}</td><td>${f(o.green)}</td></tr></tbody></table></li>`:""}</ul>`;
+}
 function expectedTradeDate(nowMs){
   const t=new Date((nowMs||Date.now())+8*36e5);
   let d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()));
@@ -666,7 +678,14 @@ function groupAdvice(g,{gg,w,expInfo},{S,r,grid,incRows,byExp,gAll,fAll,wAll,sd,
   return {regime,label,tagCls,verdict,levels,plan,fPost,gPost,next,sT,share,turnsNeg,turnsPos,expList};
 }
 
-const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-line:#D9DFE7;--d-line2:#E4E9F0;--d-soft:#F4F6F9;--d-chip:#E9EDF2;--d-chipink:#33415A;
+const DESK_CSS=`.hn{list-style:none;margin:8px 0 0;padding:0;font-size:13px;line-height:1.6;color:var(--d-ink,inherit)}
+.hn li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:2px 10px;padding:7px 0}.hn li+li{border-top:1px solid var(--d-line2,#E4E9F0)}
+.hn li>b{font-weight:700}.hn li>span,.hn li>table,.hn li>ul{grid-column:2;min-width:0}
+.hn .hn-lg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;color:var(--d-mut,#51607A)}.hn .hn-lg li{display:flex;align-items:center;gap:8px;padding:0;border:0}
+.hn-lg i{flex:0 0 22px;height:0}.hn-lg i.ln{border-top:3px solid var(--accent)}.hn-lg i.ln.f{border-top:3px dashed var(--flip)}.hn-lg i.ln.t{border-top-width:1.5px}.hn-lg i.dt{flex:0 0 10px;height:10px;border-radius:50%;margin:0 6px;background:var(--pos)}.hn-lg i.dt.n{background:var(--neg)}.hn li>span{color:var(--d-mut,#51607A)}
+.hn .hn-t{width:100%;max-width:420px;min-width:0;border-collapse:collapse;font-size:12px;margin:2px 0}.hn .hn-t th,.hn .hn-t td{padding:4px 6px;text-align:right;white-space:normal;font-family:inherit;border-bottom:1px solid var(--d-line2,#E4E9F0)}.hn .hn-t th{font-weight:500;color:var(--d-mut,#51607A)}.hn .hn-t th:first-child,.hn .hn-t td:first-child{text-align:left;padding-left:0;font-weight:700}
+@media (max-width:480px){.hn li{grid-template-columns:1fr}.hn li>span,.hn li>table,.hn li>ul{grid-column:1}}
+.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-line:#D9DFE7;--d-line2:#E4E9F0;--d-soft:#F4F6F9;--d-chip:#E9EDF2;--d-chipink:#33415A;
 --d-navy:#12305C;--d-navybg:#E5ECF7;--d-okbg:#E3F3EA;--d-okfg:#0A5A39;--d-okline:#A9D9BF;--d-badbg:#FBE9E7;--d-badfg:#8C1D18;--d-teal:#0F766E;--d-tealbg:#DDF3EF;--d-dash:#9AA8BD;--d-bar:#E4E9F0;--d-est:#B9CBE8;
 --t-iv:#ECE6FA;--t-ivf:#47288C;--t-rv:#DCEEFB;--t-rvf:#0B4A73;--t-atr:#FCEFC7;--t-atrf:#6E4300;--t-e:#D8F1EF;--t-ef:#0B5550;--t-sk:#FADFEB;--t-skf:#832052;--d-coi:#7A4100;--d-flip:#B3261E}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dk,:root:not([data-theme="light"]) .rs{--d-card:#161D27;--d-ink:#E6EBF2;--d-mut:#9AA8BD;--d-line:#2A3443;--d-line2:#253041;--d-soft:#1C2532;--d-chip:#243042;--d-chipink:#C6D0DE;
@@ -1267,7 +1286,7 @@ function renderHistory(){
       plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>`${it.dataset.label}：${fmt(it.parsed.y,0)}`}}},
       scales:{x:{ticks:{color:css("--muted"),maxTicksLimit:5,maxRotation:0},grid:{display:false}},y:{ticks:{color:css("--muted"),maxTicksLimit:6,callback:v=>fmt(v,0)},grid:{color:css("--line")}}}}});
   const pos=items.filter((it,i)=>flips[i]!=null&&it.F>=flips[i]).length,tot=flips.filter(v=>v!=null).length;
-  $("histNote").textContent=`藍線為主力期貨、紫色虛線為合併 Flip。近 ${tot} 日有 ${pos} 天收在 Flip 之上（綠點），其餘為負 Gamma 日（紅點）。`+" "+btTrackText(history.slice(-120));
+  $("histNote").innerHTML=histNoteHtml(history.slice(-120),tot,pos,items[items.length-1],flips[flips.length-1]);
 }
 
 /* ---------- export ---------- */
