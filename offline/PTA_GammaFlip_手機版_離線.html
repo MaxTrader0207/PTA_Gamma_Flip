@@ -798,6 +798,13 @@ const DESK_CSS=`.dk,.rs{--d-card:#FFFFFF;--d-ink:#0F1B2D;--d-mut:#51607A;--d-lin
 .dk-lvt td{padding:8px 6px;border-bottom:1px solid var(--d-line2);vertical-align:top}.dk-lvt td:first-child{width:84px;font-weight:600;font-size:15px;padding-left:0}.dk-lvt td:last-child{text-align:right;white-space:nowrap;padding-right:0}
 .dk-lvt tr.now td{background:#0F1B2D;color:#fff;font-weight:700;border:0}.dk-lvt tr.now td:first-child{padding-left:8px;border-radius:8px 0 0 8px}.dk-lvt tr.now td:last-child{border-radius:0 8px 8px 0}
 .dk-lvt tr.est td{color:var(--d-navy)}.dk-lvt tr.flip td{color:var(--d-flip)}
+.dk{--ma30:#0E7C86;--ma60:#7B3FD1;--ma100:#B0267A;--on-c:#1B5AA8;--on-o:#B45309;--on-v:#17693A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dk{--ma30:#5FD4D0;--ma60:#C0A2FF;--ma100:#FF8FC7;--on-c:#8DB8F5;--on-o:#FFB86B;--on-v:#5FD39A}}
+:root[data-theme="dark"] .dk{--ma30:#5FD4D0;--ma60:#C0A2FF;--ma100:#FF8FC7;--on-c:#8DB8F5;--on-o:#FFB86B;--on-v:#5FD39A}
+.on-c,.on-o,.on-v{font-weight:700}.on-c{color:var(--on-c)}.on-o{color:var(--on-o)}.on-v{color:var(--on-v)}
+.ma30{--mc:var(--ma30)}.ma60{--mc:var(--ma60)}.ma100{--mc:var(--ma100)}
+.dk-lvt tr.ma td:first-child,.dk-lvt tr.ma td:nth-child(2){color:var(--mc);font-weight:600}
+.dk-lvt tr.ma td:nth-child(2)::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--mc);margin-right:7px}
 .dk-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
 .dk-sl{min-width:0;padding:10px 12px;border-radius:10px;display:flex;flex-direction:column;gap:2px}
 .dk-sl.a{background:var(--d-navybg);--c:var(--d-navy);--a:#12305C}.dk-sl.b{background:var(--d-tealbg);--c:var(--d-teal);--a:#0F766E}
@@ -962,14 +969,17 @@ function deskModel(c){
   const nextExp=exps.slice(0,4).map(x=>({code:x.code,d:dkMD(x.exp),left:tradingDaysTo(val,x.exp)}));
 
   /* \u95dc\u9375\u50f9\u4f4d\uff08\u4ee5\u4e3b\u529b\u7d50\u7b97\u50f9\u70ba\u4e2d\u5fc3\uff1b\u8ce3\u65b9\u5c65\u7d04\u50f9\u4ee5\u6700\u8fd1\u6708\u4efd\u6a19\u7684\u8a08\u7b97\uff09 */
-  const near=rows.filter(x=>x.exp>val&&x.und===N.und),mx=isC=>{let b=null;for(const x of near)if(x.isCall===isC&&x.oi>0&&(!b||x.oi>b.oi))b=x;return b?b.Kr:null;};
+  const near=rows.filter(x=>x.exp>val&&x.und===N.und),mx=isC=>{let b=null;for(const x of near)if(x.isCall===isC&&x.oi>0&&(!b||x.oi>b.oi))b=x;return b;};
+  /* \u6700\u5927\u6301\u5009\u8a3b\u8a18\uff1a\u5408\u7d04\u3001\u6301\u5009\u624b\u6578\u3001\u7d04\u7565\u5e02\u503c\uff08\u624b\u6578 \u00d7 \u7d50\u7b97\u50f9 \u00d7 \u6bcf\u624b 5 \u5678\uff09 */
+  const oiNote=b=>{if(!b)return "";const v=isFinite(b.pxR)&&b.pxR>0?b.oi*b.pxR*MULT:null;return `<span class="on-c">${N.code}</span>\uff5c<span class="on-o">${dkN(b.oi)} \u624b</span>${v==null?"":`\uff5c<span class="on-v">\u5e02\u503c\u7d04 ${v>=1e8?(v/1e8).toFixed(1)+" \u5104\u5143":dkN(v/1e4)+" \u842c\u5143"}</span>\uff08\u7d50\u7b97\u50f9 ${+b.pxR} \u5143\uff09`}`;};
+  const mxC=mx(true),mxP=mx(false);
   const t0=tiers[0],lv=[];
   const tag=(v,kind)=>kind==="C"?(v>F?"Call \u50f9\u5916":"Call \u50f9\u5167"):kind==="P"?(v<F?"Put \u50f9\u5916":"Put \u50f9\u5167"):v>F?"Call \u50f9\u5916":"Put \u50f9\u5916";
   const add=(v,label,cls,kind,note)=>{if(v!=null&&isFinite(v))lv.push({v,label,cls:cls||"",tag:tag(v,kind),pct:dkPct(v,F),note:note||""});};
   if(E){add(F+E/2,"\u9810\u4f30\u4e0a\u7de3","est");add(F-E/2,"\u9810\u4f30\u4e0b\u7de3","est");}
-  add(mx(true),`${N.code} Call \u6700\u5927\u6301\u5009`,"coi","C");add(mx(false),`${N.code} Put \u6700\u5927\u6301\u5009`,"","P");
+  add(mxC&&mxC.Kr,"Call \u6700\u5927\u6301\u5009","coi","C",oiNote(mxC));add(mxP&&mxP.Kr,"Put \u6700\u5927\u6301\u5009","","P",oiNote(mxP));
   if(bt.flip)add(bt.flip,red?"\u5408\u4f75 Flip\uff08\u7ad9\u56de\u8f49\u7da0\u71c8\uff09":"\u5408\u4f75 Flip\uff08\u8dcc\u7834\u8f49\u7d05\u71c8\uff09","flip");
-  for(const l of lines)add(l.v,`${src} ${l.n}MA\uff08${l.rising==null?"\u2014":l.rising?"\u4e0a\u63da":"\u4e0b\u5f4e"}\uff09`,"");
+  for(const l of lines)add(l.v,`${src} ${l.n}MA\uff08${l.rising==null?"\u2014":l.rising?"\u2191 \u4e0a\u63da":"\u2193 \u4e0b\u5f4e"}\uff09`,"ma ma"+l.n);
   if(t0&&t0.D!=null){add(t0.ok?t0.Kc:F1+t0.D,`\u8ce3\u65b9 Call \u6700\u8fd1\u53ef\u8ce3\uff08${t0.name}\uff09`,"sell","C",t0.fit?"":"\u7121\u5831\u50f9");add(t0.ok?t0.Kp:F1-t0.D,`\u8ce3\u65b9 Put \u6700\u8fd1\u53ef\u8ce3\uff08${t0.name}\uff09`,"sell","P",t0.fit?"":"\u7121\u5831\u50f9");}
   const oh=c.ohlc||[];
   const levels={S0:F,lv,lo:Kmin,hi:Kmax,dayHi:oh[1]||null,dayLo:oh[2]||null,E};
@@ -1086,7 +1096,7 @@ ${card("buy","\u8cb7\u65b9","\u4e09\u689d\u898f\u5247\u5404\u81ea\u7368\u7acb\uf
   const nRow=Math.max(1,rowsEnd.length),lineH=`<div class="dk-axis" style="height:${96+nRow*58+26}px"><div class="bar"></div>
 ${K.E?`<div class="bnd e" style="left:${X(S0-K.E/2)}%;width:${X(S0+K.E/2)-X(S0-K.E/2)}%"></div>`:""}${K.dayHi&&K.dayLo?`<div class="bnd d" style="left:${X(K.dayLo)}%;width:${X(K.dayHi)-X(K.dayLo)}%"></div>`:""}
 <div class="spot" style="left:${X(S0)}%"></div><div class="spotl${X(S0)>80?" r":""}" style="left:${X(S0)}%"><span>\u73fe\u50f9</span><b class="mono">${dkN(S0)}</b></div>
-${placed.map(l=>`<div class="tick ${l.cls}" style="left:${l.x}%;height:${22+l.r*58}px"></div><div class="lab ${l.cls}" style="left:${Math.min(93,Math.max(7,l.x))}%;top:${100+l.r*58}px"><b class="mono">${dkN(l.v)}</b><span>${l.label}${l.note?"\u30fb"+l.note:""}</span><i>${l.pct}\uff5c${l.tag}</i></div>`).join("")}
+${placed.map(l=>`<div class="tick ${l.cls}" style="left:${l.x}%;height:${22+l.r*58}px"></div><div class="lab ${l.cls}" style="left:${Math.min(93,Math.max(7,l.x))}%;top:${100+l.r*58}px"><b class="mono">${dkN(l.v)}</b><span>${l.label}${l.note&&l.note.length<8&&l.note.indexOf("<")<0?"\u30fb"+l.note:""}</span><i>${l.pct}\uff5c${l.tag}</i></div>`).join("")}
 <div class="ends"><span>${dkN(lo)}\uff08${dkPct(lo,S0)}\uff09</span><span>${dkN(hi)}\uff08${dkPct(hi,S0)}\uff09</span></div></div>`;
   const outT=l=>`${l.label} ${dkN(l.v)}\uff08${l.pct}\uff0c${l.tag}${l.note?"\uff0c"+l.note:""}\uff09`;
   const tbl=[...all,{v:S0,label:`\u73fe\u50f9\uff08\u4e3b\u529b ${M.fut} \u7d50\u7b97\u50f9\uff09`,cls:"now",tag:"",pct:"",note:""}].sort((x,y)=>y.v-x.v).map(l=>`<tr class="${l.cls}"><td class="mono">${dkN(l.v)}</td><td>${l.label}${l.note?`<small>${l.note}</small>`:""}</td><td>${l.pct?`<b>${l.pct}</b><small>${l.tag}</small>`:""}</td></tr>`).join("");
