@@ -1566,11 +1566,14 @@
 "F": 6078.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6100.0,
 "pc": 187.0,
-"debit": 187.0
+"debit": 187.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -188.0
 },
 {
 "date": "2026-11-17",
@@ -1609,11 +1612,14 @@
 "F": 5962.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6000.0,
 "pc": 165.5,
-"debit": 165.5
+"debit": 165.5,
+"S": 6086.0,
+"approx": false,
+"pnl": -80.5
 },
 {
 "date": "2026-11-18",
@@ -1638,14 +1644,17 @@
 "F": 5870.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "均線Call",
 "Kc": 6000.0,
 "pc": 121.5,
 "debit": 121.5,
 "ma": [
 100
-]
+],
+"S": 6086.0,
+"approx": false,
+"pnl": -36.5
 },
 {
 "date": "2026-11-18",
@@ -1670,11 +1679,14 @@
 "F": 5870.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 5900.0,
 "pc": 162.5,
-"debit": 162.5
+"debit": 162.5,
+"S": 6086.0,
+"approx": false,
+"pnl": 22.5
 },
 {
 "date": "2026-11-19",
@@ -1713,13 +1725,16 @@
 "F": 5830.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 5800.0,
 "pc": 189.5,
 "Kp": 5800.0,
 "pp": 159.5,
-"debit": 349.0
+"debit": 349.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -65.0
 },
 {
 "date": "2026-11-20",
@@ -1758,13 +1773,16 @@
 "F": 5924.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 5900.0,
 "pc": 187.5,
 "Kp": 5900.0,
 "pp": 163.5,
-"debit": 351.0
+"debit": 351.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -167.0
 },
 {
 "date": "2026-11-23",
@@ -1803,11 +1821,14 @@
 "F": 5902.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 5900.0,
 "pc": 175.0,
-"debit": 175.0
+"debit": 175.0,
+"S": 6086.0,
+"approx": false,
+"pnl": 10.0
 },
 {
 "date": "2026-11-23",
@@ -1818,13 +1839,16 @@
 "F": 5902.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 5900.0,
 "pc": 175.0,
 "Kp": 5900.0,
 "pp": 173.0,
-"debit": 348.0
+"debit": 348.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -164.0
 },
 {
 "date": "2026-11-24",
@@ -1863,13 +1887,16 @@
 "F": 5800.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 5800.0,
 "pc": 160.0,
 "Kp": 5800.0,
 "pp": 160.0,
-"debit": 320.0
+"debit": 320.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -36.0
 },
 {
 "date": "2026-11-25",
@@ -1936,13 +1963,16 @@
 "F": 6076.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 154.0,
 "Kp": 6100.0,
 "pp": 178.0,
-"debit": 332.0
+"debit": 332.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -320.0
 },
 {
 "date": "2026-11-27",
@@ -1981,11 +2011,14 @@
 "F": 6126.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6100.0,
 "pc": 175.0,
-"debit": 175.0
+"debit": 175.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -176.0
 },
 {
 "date": "2026-11-27",
@@ -1996,13 +2029,16 @@
 "F": 6126.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 175.0,
 "Kp": 6100.0,
 "pp": 149.0,
-"debit": 324.0
+"debit": 324.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -312.0
 },
 {
 "date": "2026-11-30",
@@ -2041,11 +2077,14 @@
 "F": 6058.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6100.0,
 "pc": 135.0,
-"debit": 135.0
+"debit": 135.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -136.0
 },
 {
 "date": "2026-11-30",
@@ -2056,13 +2095,16 @@
 "F": 6058.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 135.0,
 "Kp": 6100.0,
 "pp": 177.0,
-"debit": 312.0
+"debit": 312.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -300.0
 },
 {
 "date": "2026-12-01",
@@ -2101,11 +2143,14 @@
 "F": 6014.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6000.0,
 "pc": 148.5,
-"debit": 148.5
+"debit": 148.5,
+"S": 6086.0,
+"approx": false,
+"pnl": -63.5
 },
 {
 "date": "2026-12-02",
@@ -2144,13 +2189,16 @@
 "F": 6118.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 142.5,
 "Kp": 6100.0,
 "pp": 124.5,
-"debit": 267.0
+"debit": 267.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -255.0
 },
 {
 "date": "2026-12-03",
@@ -2189,11 +2237,14 @@
 "F": 6134.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6100.0,
 "pc": 138.0,
-"debit": 138.0
+"debit": 138.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -139.0
 },
 {
 "date": "2026-12-04",
@@ -2232,11 +2283,14 @@
 "F": 6118.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6100.0,
 "pc": 122.0,
-"debit": 122.0
+"debit": 122.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -123.0
 },
 {
 "date": "2026-12-04",
@@ -2247,13 +2301,16 @@
 "F": 6118.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 122.0,
 "Kp": 6100.0,
 "pp": 104.0,
-"debit": 226.0
+"debit": 226.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -214.0
 },
 {
 "date": "2026-12-07",
@@ -2292,13 +2349,16 @@
 "F": 6046.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6000.0,
 "pc": 124.5,
 "Kp": 6000.0,
 "pp": 78.5,
-"debit": 203.0
+"debit": 203.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -119.0
 },
 {
 "date": "2026-12-08",
@@ -2337,11 +2397,14 @@
 "F": 6012.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方Call",
 "Kc": 6000.0,
 "pc": 89.0,
-"debit": 89.0
+"debit": 89.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -4.0
 },
 {
 "date": "2026-12-08",
@@ -2352,13 +2415,16 @@
 "F": 6012.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6000.0,
 "pc": 89.0,
 "Kp": 6000.0,
 "pp": 77.0,
-"debit": 166.0
+"debit": 166.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -82.0
 },
 {
 "date": "2026-12-09",
@@ -2397,13 +2463,16 @@
 "F": 6064.0,
 "light": "red",
 "side": "buy",
-"status": "open",
+"status": "closed",
 "tier": "買方跨式",
 "Kc": 6100.0,
 "pc": 55.5,
 "Kp": 6100.0,
 "pp": 91.5,
-"debit": 147.0
+"debit": 147.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -135.0
 },
 {
 "date": "2026-12-10",
@@ -2416,12 +2485,15 @@
 "tier": "保守",
 "k": 3.0,
 "dist": 528,
-"status": "open",
+"status": "closed",
 "Kc": 6700.0,
 "pc": 0.5,
 "Kp": 5500.0,
 "pp": 0.5,
-"credit": 1.0
+"credit": 1.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -1.0
 },
 {
 "date": "2026-12-10",
@@ -2434,12 +2506,75 @@
 "tier": "標準",
 "k": 2.5,
 "dist": 440,
-"status": "open",
+"status": "closed",
 "Kc": 6600.0,
 "pc": 0.5,
 "Kp": 5600.0,
 "pp": 0.5,
-"credit": 1.0
+"credit": 1.0,
+"S": 6086.0,
+"approx": false,
+"pnl": -1.0
+},
+{
+"date": "2026-12-11",
+"und": "TA702",
+"code": "TA702",
+"exp": "2027-01-13",
+"n": 23,
+"F": 6002.0,
+"light": "red",
+"tier": "保守",
+"k": 3.0,
+"dist": 2673,
+"status": "skip",
+"reason": "紅燈不進場"
+},
+{
+"date": "2026-12-11",
+"und": "TA702",
+"code": "TA702",
+"exp": "2027-01-13",
+"n": 23,
+"F": 6002.0,
+"light": "red",
+"tier": "標準",
+"k": 2.5,
+"dist": 2228,
+"status": "skip",
+"reason": "紅燈不進場"
+},
+{
+"date": "2026-12-11",
+"und": "TA702",
+"code": "TA702",
+"exp": "2027-01-13",
+"n": 23,
+"F": 6002.0,
+"light": "red",
+"side": "buy",
+"status": "open",
+"tier": "買方Call",
+"Kc": 6000.0,
+"pc": 197.0,
+"debit": 197.0
+},
+{
+"date": "2026-12-11",
+"und": "TA702",
+"code": "TA702",
+"exp": "2027-01-13",
+"n": 23,
+"F": 6002.0,
+"light": "red",
+"side": "buy",
+"status": "open",
+"tier": "買方跨式",
+"Kc": 6000.0,
+"pc": 197.0,
+"Kp": 6000.0,
+"pp": 195.0,
+"debit": 392.0
 }
 ],
 "start": "2026-09-17"
