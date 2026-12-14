@@ -1,24 +1,6 @@
 {
 "items": [
 {
-"date": "2025-12-02",
-"F": 4752.0,
-"main": "TA601",
-"naive_flip": 4664.0,
-"naive_gex": 12248.98,
-"open": 4750.0,
-"high": 4770.0,
-"low": 4730.0,
-"close": 4752.0,
-"src": "backtest",
-"ret": -0.21,
-"iv30": 0.1729,
-"skew": -0.0236,
-"tr": 40.0,
-"atr5": 72.4,
-"expand": false
-},
-{
 "date": "2025-12-03",
 "F": 4734.0,
 "main": "TA601",
@@ -5343,7 +5325,39 @@
 "atr5": 197.6,
 "expand": true,
 "maBreaks": []
+},
+{
+"date": "2026-12-14",
+"F": 5714.0,
+"main": "TA703",
+"naive_gex": -2925.12,
+"naive_flip": 5986.8,
+"naive_flipN1": 6057.8,
+"naive_gexN1": -2845.73,
+"naive_flipN2": 5936.4,
+"naive_gexN2": -371.3,
+"naive_flipM": 5389.4,
+"naive_gexM": 291.91,
+"short_gex": -17138.68,
+"short_flip": null,
+"short_flipN1": null,
+"short_gexN1": -11813.75,
+"short_flipN2": null,
+"short_gexN2": -3051.27,
+"short_flipM": null,
+"short_gexM": -2273.66,
+"open": 5776.0,
+"high": 5792.0,
+"low": 5650.0,
+"close": 5660.0,
+"tr": 176.0,
+"ret": -2.849,
+"iv30": 0.2939,
+"skew": 0.0099,
+"atr5": 197.2,
+"expand": true,
+"maBreaks": []
 }
 ],
-"updatedAt": "2026-12-12T11:15:28+08:00"
+"updatedAt": "2026-12-14T18:28:47+08:00"
 }
